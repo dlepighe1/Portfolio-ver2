@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "skills": {
+    "swiftui-liquid-glass": {
+      "source": "steipete/agent-scripts",
+      "sourceType": "github",
+      "computedHash": "0f52f5a8c91ecc3e6ee1150e667d95d783c54756096ff706a4ba9776ea26c159"
+    },
+    "swiftui-performance-audit": {
+      "source": "steipete/agent-scripts",
+      "sourceType": "github",
+      "computedHash": "684769bee033f2e1fd007422ff8f0955d998c144327b8376de0d7fe828386720"
+    }
+  }
+}

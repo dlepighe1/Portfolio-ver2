@@ -1,0 +1,50 @@
+<h2>Project Filter Bar Layout</h2>
+<p class="subtitle">Your reference image shows "All Projects" on the left with filter pills on the right. Here are two interpretations of that layout:</p>
+
+<div class="cards">
+  <!-- Option A: Inline with heading -->
+  <div class="card" data-choice="inline-heading" onclick="toggleSelect(this)">
+    <div class="card-image" style="padding: 32px 24px; background: linear-gradient(135deg, #0f172a, #1e293b);">
+      <div style="display: flex; align-items: center; justify-content: space-between; max-width: 900px; margin: 0 auto; gap: 24px; flex-wrap: wrap;">
+        <!-- Left: heading -->
+        <h3 style="font-family: Optima, sans-serif; font-size: 20px; font-weight: 600; color: #fff; margin: 0; white-space: nowrap; letter-spacing: -0.02em;">All Projects</h3>
+        <!-- Right: filter pills -->
+        <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+          <button style="padding: 8px 18px; font-size: 12px; font-family: Optima, sans-serif; font-weight: 500; color: #fff; background: #3b82f6; border: none; border-radius: 9999px; cursor: pointer; box-shadow: 0 0 12px rgba(59,130,246,0.35);">All</button>
+          <button style="padding: 8px 18px; font-size: 12px; font-family: Optima, sans-serif; color: rgba(255,255,255,0.5); background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); border-radius: 9999px; cursor: pointer;">Frontend Engineering</button>
+          <button style="padding: 8px 18px; font-size: 12px; font-family: Optima, sans-serif; color: rgba(255,255,255,0.5); background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); border-radius: 9999px; cursor: pointer;">UI/UX Design</button>
+          <button style="padding: 8px 18px; font-size: 12px; font-family: Optima, sans-serif; color: rgba(255,255,255,0.5); background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); border-radius: 9999px; cursor: pointer;">Design Systems</button>
+          <button style="padding: 8px 18px; font-size: 12px; font-family: Optima, sans-serif; color: rgba(255,255,255,0.5); background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); border-radius: 9999px; cursor: pointer;">Interactive</button>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>A. Inline Row (Matches Reference)</h3>
+      <p>Heading left, pills right — exactly like your reference image. Clean single-row layout. The active "All" pill is solid blue, others are ghost glass pills. On mobile, pills wrap below the heading. The active pill also gets the sliding glass indicator like the navbar.</p>
+    </div>
+  </div>
+
+  <!-- Option B: Inline with glass container -->
+  <div class="card" data-choice="glass-container" onclick="toggleSelect(this)">
+    <div class="card-image" style="padding: 32px 24px; background: linear-gradient(135deg, #0f172a, #1e293b);">
+      <div style="display: flex; align-items: center; justify-content: space-between; max-width: 900px; margin: 0 auto; gap: 24px; flex-wrap: wrap;">
+        <!-- Left: heading -->
+        <h3 style="font-family: Optima, sans-serif; font-size: 20px; font-weight: 600; color: #fff; margin: 0; white-space: nowrap; letter-spacing: -0.02em;">All Projects</h3>
+        <!-- Right: pills inside glass container -->
+        <div style="display: flex; align-items: center; gap: 4px; background: rgba(255,255,255,0.06); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.08); border-radius: 9999px; padding: 4px; position: relative;">
+          <!-- Sliding indicator -->
+          <div style="position: absolute; left: 4px; top: 4px; width: 52px; height: 30px; background: rgba(59,130,246,0.9); border-radius: 9999px; box-shadow: 0 0 15px rgba(59,130,246,0.3);"></div>
+          <button style="padding: 6px 16px; font-size: 12px; font-family: Optima, sans-serif; font-weight: 500; color: #fff; background: transparent; border: none; border-radius: 9999px; cursor: pointer; position: relative; z-index: 1;">All</button>
+          <button style="padding: 6px 16px; font-size: 12px; font-family: Optima, sans-serif; color: rgba(255,255,255,0.5); background: transparent; border: none; border-radius: 9999px; cursor: pointer; position: relative; z-index: 1;">Frontend Engineering</button>
+          <button style="padding: 6px 16px; font-size: 12px; font-family: Optima, sans-serif; color: rgba(255,255,255,0.5); background: transparent; border: none; border-radius: 9999px; cursor: pointer; position: relative; z-index: 1;">UI/UX Design</button>
+          <button style="padding: 6px 16px; font-size: 12px; font-family: Optima, sans-serif; color: rgba(255,255,255,0.5); background: transparent; border: none; border-radius: 9999px; cursor: pointer; position: relative; z-index: 1;">Design Systems</button>
+          <button style="padding: 6px 16px; font-size: 12px; font-family: Optima, sans-serif; color: rgba(255,255,255,0.5); background: transparent; border: none; border-radius: 9999px; cursor: pointer; position: relative; z-index: 1;">Interactive</button>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>B. Inline Row + Glass Container</h3>
+      <p>Same left/right layout, but the pills are grouped inside a glass container (like the navbar). The active filter gets the same sliding glass pill indicator — creating visual consistency between navbar and filter bar. Feels more cohesive and "system-level."</p>
+    </div>
+  </div>
+</div>

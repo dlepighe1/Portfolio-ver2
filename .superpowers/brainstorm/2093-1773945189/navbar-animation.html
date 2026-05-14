@@ -1,0 +1,57 @@
+<h2>Navbar Menu Switching Animation</h2>
+<p class="subtitle">How should the active indicator animate when switching between menu items?</p>
+
+<div class="cards">
+  <!-- Option A: Sliding Pill -->
+  <div class="card" data-choice="sliding-pill" onclick="toggleSelect(this)">
+    <div class="card-image" style="padding: 32px 24px; background: linear-gradient(135deg, #0f172a, #1e293b);">
+      <div style="display: flex; align-items: center; justify-content: center; gap: 4px; background: rgba(255,255,255,0.08); backdrop-filter: blur(20px); border-radius: 9999px; padding: 6px; border: 1px solid rgba(255,255,255,0.1); position: relative; max-width: 420px; margin: 0 auto;">
+        <!-- Sliding indicator -->
+        <div style="position: absolute; left: 6px; top: 6px; width: 90px; height: 34px; background: rgba(255,255,255,0.12); border-radius: 9999px; transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1); box-shadow: 0 0 12px rgba(59,130,246,0.15);" id="slider-a"></div>
+        <div style="padding: 8px 20px; font-size: 13px; color: #fff; position: relative; z-index: 1; font-family: Optima, sans-serif; font-weight: 500;">About</div>
+        <div style="padding: 8px 20px; font-size: 13px; color: rgba(255,255,255,0.5); position: relative; z-index: 1; font-family: Optima, sans-serif;">Projects</div>
+        <div style="padding: 8px 20px; font-size: 13px; color: rgba(255,255,255,0.5); position: relative; z-index: 1; font-family: Optima, sans-serif;">Services</div>
+        <div style="padding: 8px 20px; font-size: 13px; color: rgba(255,255,255,0.5); position: relative; z-index: 1; font-family: Optima, sans-serif;">Contact</div>
+      </div>
+      <p style="text-align: center; margin-top: 16px; font-size: 11px; color: rgba(255,255,255,0.4); font-family: Optima, sans-serif;">Glass pill slides smoothly between items</p>
+    </div>
+    <div class="card-body">
+      <h3>A. Sliding Glass Pill</h3>
+      <p>A translucent glass indicator slides behind the active link using <code>layoutId</code> from Framer Motion. The pill morphs shape as it moves — like iOS 26 liquid glass tab switching. Smooth, elegant, feels native.</p>
+    </div>
+  </div>
+
+  <!-- Option B: Morphing Glow -->
+  <div class="card" data-choice="morphing-glow" onclick="toggleSelect(this)">
+    <div class="card-image" style="padding: 32px 24px; background: linear-gradient(135deg, #0f172a, #1e293b);">
+      <div style="display: flex; align-items: center; justify-content: center; gap: 4px; background: rgba(255,255,255,0.08); backdrop-filter: blur(20px); border-radius: 9999px; padding: 6px; border: 1px solid rgba(255,255,255,0.1); max-width: 420px; margin: 0 auto;">
+        <div style="padding: 8px 20px; font-size: 13px; color: #60a5fa; position: relative; z-index: 1; font-family: Optima, sans-serif; font-weight: 600; background: rgba(59,130,246,0.12); border-radius: 9999px; box-shadow: 0 0 20px rgba(59,130,246,0.25), inset 0 1px 1px rgba(255,255,255,0.15); border: 1px solid rgba(59,130,246,0.2);">About</div>
+        <div style="padding: 8px 20px; font-size: 13px; color: rgba(255,255,255,0.5); position: relative; z-index: 1; font-family: Optima, sans-serif;">Projects</div>
+        <div style="padding: 8px 20px; font-size: 13px; color: rgba(255,255,255,0.5); position: relative; z-index: 1; font-family: Optima, sans-serif;">Services</div>
+        <div style="padding: 8px 20px; font-size: 13px; color: rgba(255,255,255,0.5); position: relative; z-index: 1; font-family: Optima, sans-serif;">Contact</div>
+      </div>
+      <p style="text-align: center; margin-top: 16px; font-size: 11px; color: rgba(255,255,255,0.4); font-family: Optima, sans-serif;">Active item glows with blue tint + subtle border light</p>
+    </div>
+    <div class="card-body">
+      <h3>B. Morphing Glass Glow</h3>
+      <p>Instead of a sliding background, the active item itself gains a glowing glass treatment — tinted border, soft blue shadow bloom, and inner highlight. Uses Framer Motion <code>layoutId</code> for the glow to morph between items. More subtle, iOS-like luminance effect.</p>
+    </div>
+  </div>
+
+  <!-- Option C: Underline Fluid -->
+  <div class="card" data-choice="fluid-underline" onclick="toggleSelect(this)">
+    <div class="card-image" style="padding: 32px 24px; background: linear-gradient(135deg, #0f172a, #1e293b);">
+      <div style="display: flex; align-items: center; justify-content: center; gap: 4px; background: rgba(255,255,255,0.08); backdrop-filter: blur(20px); border-radius: 9999px; padding: 6px; border: 1px solid rgba(255,255,255,0.1); max-width: 420px; margin: 0 auto;">
+        <div style="padding: 8px 20px; font-size: 13px; color: #fff; position: relative; z-index: 1; font-family: Optima, sans-serif; font-weight: 500;">About<div style="position: absolute; bottom: 2px; left: 50%; transform: translateX(-50%); width: 60%; height: 2px; background: linear-gradient(90deg, transparent, #3b82f6, transparent); border-radius: 2px;"></div></div>
+        <div style="padding: 8px 20px; font-size: 13px; color: rgba(255,255,255,0.5); position: relative; z-index: 1; font-family: Optima, sans-serif;">Projects</div>
+        <div style="padding: 8px 20px; font-size: 13px; color: rgba(255,255,255,0.5); position: relative; z-index: 1; font-family: Optima, sans-serif;">Services</div>
+        <div style="padding: 8px 20px; font-size: 13px; color: rgba(255,255,255,0.5); position: relative; z-index: 1; font-family: Optima, sans-serif;">Contact</div>
+      </div>
+      <p style="text-align: center; margin-top: 16px; font-size: 11px; color: rgba(255,255,255,0.4); font-family: Optima, sans-serif;">Fluid gradient underline slides between items</p>
+    </div>
+    <div class="card-body">
+      <h3>C. Fluid Gradient Underline</h3>
+      <p>A glowing gradient underline that slides fluidly under the active item. Minimal and clean — the glass pill container stays neutral while a thin luminous line indicates the active page. Less bold than A or B, but very refined.</p>
+    </div>
+  </div>
+</div>
