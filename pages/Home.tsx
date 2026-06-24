@@ -13,14 +13,14 @@ const Home: React.FC = () => {
     <div 
       className="flex flex-col justify-center w-full h-full relative overflow-hidden"
     >
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-4 items-center max-w-7xl mx-auto w-full px-4 sm:px-6">
-        
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-6 items-center max-w-7xl mx-auto w-full px-4 sm:px-6">
+
         {/* Text Content - Left Side */}
-        <motion.div 
+        <motion.div
           initial={{ opacity: 0, x: -20 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.5, ease: "easeOut" }}
-          className="flex flex-col justify-center space-y-8 lg:space-y-6 order-2 lg:order-1 relative z-10 lg:col-span-8 
+          className="flex flex-col justify-center space-y-8 lg:space-y-6 order-2 lg:order-1 relative z-10 lg:col-span-6
                      text-center items-center mx-auto max-w-2xl lg:text-left lg:items-start lg:mx-0 lg:max-w-none"
         >
           <div className="w-full flex flex-col gap-2 md:gap-4 mb-2">
@@ -84,21 +84,22 @@ const Home: React.FC = () => {
         </motion.div>
 
         {/* Image Side */}
-        <motion.div 
+        <motion.div
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.6, delay: 0.1 }}
-          className="relative w-full flex items-center justify-center lg:justify-end order-1 lg:order-2 lg:col-span-4"
+          className="relative w-full flex items-center justify-center order-1 lg:order-2 lg:col-span-6 h-[440px] md:h-[560px] lg:h-[640px]"
         >
-          {/* Main Image Container */}
-          <div className="relative z-10 w-full h-[320px] md:h-[350px] lg:h-full max-h-[400px] max-w-[400px] mx-auto lg:mx-0">
-             <img 
-               src="https://images.unsplash.com/photo-1642425149856-639db54589a5?q=80&w=800&auto=format&fit=crop" 
-               alt="Stylized Avatar" 
-               className="w-full h-full object-contain drop-shadow-2xl" 
-               loading="eager"
-             />
+        {/* Main 3D Object — borderless, given extra room so the model never feels cropped */}
+          <div className="relative z-10 w-full h-full mx-auto overflow-visible">
+             {/* Borderless, transparent canvas so the model floats directly on the page background */}
+             <spline-viewer
+               loading-anim-type="none"
+               url="https://prod.spline.design/SdkUBXEW2mbQJYn1/scene.splinecode"
+               style={{ width: '115%', height: '115%', pointerEvents: 'auto', display: 'block', position: 'relative', left: '-7.5%', top: '-7.5%', zIndex: 1, background: 'transparent' }}
+             ></spline-viewer>
           </div>
+
         </motion.div>
       </div>
     </div>

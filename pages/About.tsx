@@ -280,7 +280,7 @@ const About: React.FC = () => {
         <div className="pl-14 md:pl-20">
           <motion.div
             whileHover={{ x: 5 }}
-            className="glass-card p-6 md:p-8 rounded-[2.5rem] border border-white/10 transition-all duration-500 relative overflow-hidden group/card shadow-xl"
+            className="glass-panel p-6 md:p-8 rounded-[2.5rem] border border-white/10 transition-all duration-500 relative overflow-hidden group/card shadow-xl"
           >
             {/* Card Internal Glow */}
             <div className="absolute top-0 right-0 w-32 h-32 bg-blue-500/5 rounded-full blur-[60px] pointer-events-none group-hover/card:bg-blue-500/10 transition-colors" />
