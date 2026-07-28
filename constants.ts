@@ -386,3 +386,13 @@ export const SERVICE_AREAS = [
   { title: "UI/UX Design", desc: "Crafting intuitive, accessible, and visually stunning digital experiences.", icon: Palette },
   { title: "AI Automation", desc: "Building autonomous agents and workflows to supercharge productivity.", icon: Bot },
 ];
+// ── Public profile links ──────────────────────────────────────────────────────
+// Env-overridable so URLs can change without a code edit. Social icons always
+// render (linking to '#' until the env var is set); the CV button stays hidden
+// until VITE_RESUME_URL exists since a dead download reads worse than none.
+export const PROFILE_LINKS = {
+  github: (import.meta.env.VITE_GITHUB_URL as string | undefined) || 'https://github.com/dlepighe1',
+  linkedin: (import.meta.env.VITE_LINKEDIN_URL as string | undefined) || '#',
+  twitter: (import.meta.env.VITE_TWITTER_URL as string | undefined) || '#',
+  resume: (import.meta.env.VITE_RESUME_URL as string | undefined) || '',
+};

@@ -1,8 +1,9 @@
 import React, { ReactNode, useRef, useEffect, createContext, useContext, useState } from 'react';
 import Navbar from './Navbar';
 import BackgroundLayer from './BackgroundLayer';
-import { Linkedin, Github, Instagram } from 'lucide-react';
+import { Linkedin, Github, Twitter } from 'lucide-react';
 import { useLocation } from 'react-router-dom';
+import { PROFILE_LINKS } from '../constants';
 
 interface LayoutProps {
   children: ReactNode;
@@ -64,9 +65,13 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
           ]
         },
         {
-          duration: 1000,
-          easing: "ease-in-out",
-          pseudoElement: "::view-transition-new(root)"
+          // 1000ms was long enough that the second half of the sweep felt like
+          // waiting rather than watching. 560ms with a strong ease-out covers
+          // most of the screen in the first third of the animation, which is
+          // where the effect actually reads.
+          duration: 560,
+          easing: 'cubic-bezier(0.23, 1, 0.32, 1)',
+          pseudoElement: '::view-transition-new(root)'
         }
       );
     });
@@ -81,7 +86,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
 
   return (
     <ScrollContext.Provider value={{ scrollContainerRef: mainRef }}>
-      <div className={`h-screen relative selection:bg-blue-500/30 dark:selection:text-blue-200 selection:text-blue-700 overflow-hidden flex flex-col transition-colors duration-500 ${isDark ? 'text-slate-200' : 'text-slate-800'}`}>
+      <div className={`h-dvh relative selection:bg-blue-500/30 dark:selection:text-blue-200 selection:text-blue-700 overflow-hidden flex flex-col transition-colors duration-500 ${isDark ? 'text-slate-200' : 'text-slate-800'}`}>
         
         {/* Wave Background */}
         <BackgroundLayer isDark={isDark} />
@@ -99,18 +104,30 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
           
           {/* Footer */}
           <footer className="relative z-10 glass-panel border-b-0 border-x-0 rounded-none shrink-0 mt-auto text-slate-600 dark:text-slate-400">
-            <div className="max-w-7xl mx-auto py-4 px-4 flex flex-col md:flex-row justify-between items-center text-xs">
-              <p>© {new Date().getFullYear()} DL. All rights reserved.</p>
-              <div className="flex gap-6 mt-2 md:mt-0">
-                <a href="https://linkedin.com" target="_blank" rel="noreferrer" className="hover:text-blue-400 transition-colors text-slate-500" aria-label="LinkedIn">
-                  <Linkedin size={18} />
-                </a>
-                <a href="https://github.com" target="_blank" rel="noreferrer" className="hover:text-blue-400 transition-colors text-slate-500" aria-label="GitHub">
-                  <Github size={18} />
-                </a>
-                <a href="https://instagram.com" target="_blank" rel="noreferrer" className="hover:text-blue-400 transition-colors text-slate-500" aria-label="Instagram">
-                  <Instagram size={18} />
-                </a>
+            <div className="max-w-7xl mx-auto py-fl-sm px-fl-md flex flex-col md:flex-row justify-between items-center text-fl--2 gap-fl-xs">
+              <p className="m-0">© {new Date().getFullYear()} DL. All rights reserved.</p>
+              {/* The icons stay 18px, but each link carries a 44×44 hit area via
+                  padding and a negative margin, so touch targets meet the
+                  minimum without the row growing taller. */}
+              <div className="flex gap-fl-2xs -mx-3">
+                {[
+                  { href: PROFILE_LINKS.linkedin, label: 'LinkedIn', Icon: Linkedin },
+                  { href: PROFILE_LINKS.github, label: 'GitHub', Icon: Github },
+                  { href: PROFILE_LINKS.twitter, label: 'Twitter', Icon: Twitter },
+                ].map(({ href, label, Icon }) => (
+                  <a
+                    key={label}
+                    href={href}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label={label}
+                    className="grid place-items-center w-11 h-11 rounded-full text-slate-500
+                      hover:text-blue-400 transition-colors duration-fast ease-out-strong
+                      focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                  >
+                    <Icon size={18} />
+                  </a>
+                ))}
               </div>
             </div>
           </footer>

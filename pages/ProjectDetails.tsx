@@ -6,7 +6,11 @@ import {
 } from 'lucide-react';
 import { useProjects } from '../lib/ProjectsContext';
 import { selectProjectById } from '../lib/selectProject';
+import { getProjectTheme } from '../lib/projectTheme';
+import { RichText } from '../lib/richText';
+import { DUR, EASE, dialogPanel } from '../lib/motion';
 import { ProjectHero } from '../components/project-layouts/ProjectHero';
+import { ProjectFooterNav } from '../components/project-layouts/ProjectFooterNav';
 import { ProjectDetailsSkeleton } from '../components/project-layouts/ProjectDetailsSkeleton';
 import { AIMLCaseStudyLayout } from '../components/project-layouts/AIMLCaseStudyLayout';
 import { SoftwareAppLayout } from '../components/project-layouts/SoftwareAppLayout';
@@ -60,20 +64,25 @@ const ProjectDetails: React.FC = () => {
         return (
           <div className="glass-panel p-6 md:p-8 rounded-3xl space-y-6">
             <h3 className="text-xl font-bold text-slate-900 dark:text-white">Project Details</h3>
-            <p className="text-slate-600 dark:text-slate-400 text-sm leading-relaxed whitespace-pre-line font-light">
-              {project.longDescription || project.description}
+            <p className="text-slate-600 dark:text-slate-300 text-sm leading-relaxed whitespace-pre-line font-light">
+              <RichText text={project.longDescription || project.description} />
             </p>
           </div>
         );
     }
   };
 
+  const theme = getProjectTheme(project.projectType);
+
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.5 }}
-      className="min-h-screen pb-20 pt-24 md:pt-32"
+    // Deliberately not a motion.div. This wrapper contains every glass panel on
+    // the page, and it already sits inside App's PageTransition — fading it too
+    // stacked a second opacity animation on top of the first, giving the panels
+    // two nested backdrop roots to sample through. The route transition alone is
+    // the page's entrance; individual sections reveal on scroll from there.
+    <div
+      className="min-h-screen pb-fl-2xl pt-24 md:pt-32"
+      style={{ '--pd-accent': theme.accent } as React.CSSProperties}
     >
       {/* Lightbox Modal */}
       <AnimatePresence>
@@ -82,6 +91,7 @@ const ProjectDetails: React.FC = () => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
+            transition={{ duration: DUR.base, ease: EASE.out }}
             className="fixed inset-0 z-[100] bg-slate-950/95 backdrop-blur-xl flex items-center justify-center p-4"
             onClick={() => setLightboxImage(null)}
             role="dialog"
@@ -96,8 +106,7 @@ const ProjectDetails: React.FC = () => {
               <X size={24} />
             </button>
             <motion.img
-              initial={{ scale: 0.95, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
+              {...dialogPanel}
               src={lightboxImage}
               alt="Fullscreen view"
               className="max-w-full max-h-[90vh] object-contain rounded-lg shadow-2xl border border-white/10"
@@ -113,7 +122,7 @@ const ProjectDetails: React.FC = () => {
       </div>
 
       {/* Project Description & Actions Grid */}
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 mb-8">
+      <div id="overview" className="max-w-5xl mx-auto px-4 sm:px-6 mb-8 scroll-mt-28">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8">
           {/* Left: Project Description (8 columns) */}
           <div className="md:col-span-8 glass-panel p-6 md:p-8 rounded-3xl flex flex-col justify-between border-transparent">
@@ -122,10 +131,12 @@ const ProjectDetails: React.FC = () => {
                 <BookOpen size={20} className="text-blue-500" />
                 {project.projectType === 'software_app' ? 'Product Overview' : 'Project Description'}
               </h3>
-              <p className="text-sm md:text-base text-slate-700 dark:text-slate-300 leading-relaxed font-light whitespace-pre-line">
-                {project.projectType === 'software_app'
-                  ? (project.overviewText || project.longDescription || project.description)
-                  : (project.longDescription || project.description)}
+              <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed font-light whitespace-pre-line">
+                <RichText
+                  text={project.projectType === 'software_app'
+                    ? (project.overviewText || project.longDescription || project.description)
+                    : (project.longDescription || project.description)}
+                />
               </p>
             </div>
           </div>
@@ -231,8 +242,9 @@ const ProjectDetails: React.FC = () => {
       {/* Main Adaptive Layout */}
       <div className="max-w-5xl mx-auto px-4 sm:px-6">
         {renderLayout()}
+        <ProjectFooterNav projects={projects} currentId={project.id} />
       </div>
-    </motion.div>
+    </div>
   );
 };
 

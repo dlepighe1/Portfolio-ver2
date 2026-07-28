@@ -8,6 +8,7 @@ export interface Metric {
   value?: number;
   unit?: string;
   textValue?: string;
+  description?: string; // Descriptive fallback shown (with the label) when there is no value/unit/textValue
 }
 
 export interface Project {
@@ -86,6 +87,7 @@ export interface Project {
     colors?: { name: string; hex: string }[];
     typography?: string[];
     componentsList?: string[];
+    icons?: string[];
   };
   selectedScreens?: { screenName: string; screenImage: string }[];
   uxDecisions?: string[];
