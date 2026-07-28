@@ -2,39 +2,14 @@ import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Sparkles, Workflow, Layers, Code, ShieldAlert, Zap, Check,
-  ArrowRight, BookOpen, ZoomIn, ChevronLeft, ChevronRight, User,
-  Search, Activity, Award, CheckCircle2, Globe, Settings, Image
+  ArrowRight, BookOpen, ZoomIn, ChevronLeft, ChevronRight, Image
 } from 'lucide-react';
 import type { Project } from '../../types';
-import { MetricCounter } from '../MetricCounter';
-import { FadeInSection, MetricGrid, getTechIcon, getTechColorClass, zoomableProps, hasText, hasItems } from './layoutHelpers';
+import { MetricGrid, getTechIcon, getTechColorClass, zoomableProps, hasText, hasItems } from './layoutHelpers';
+import { Section } from './Section';
+import { RichText } from '../../lib/richText';
+import { FlowRail } from './FlowRail';
 
-// ── Software step icon helper ─────────────────────────────────────────────────
-const getSoftwareStepIcon = (step: string) => {
-  const s = step.toLowerCase();
-  if (s.includes('login') || s.includes('auth') || s.includes('user') || s.includes('account') || s.includes('sign')) {
-    return <User size={16} />;
-  }
-  if (s.includes('search') || s.includes('find') || s.includes('query') || s.includes('browse')) {
-    return <Search size={16} />;
-  }
-  if (s.includes('select') || s.includes('choose') || s.includes('click') || s.includes('interact')) {
-    return <Activity size={16} />;
-  }
-  if (s.includes('cart') || s.includes('add') || s.includes('shop') || s.includes('checkout') || s.includes('product') || s.includes('item')) {
-    return <Award size={16} />;
-  }
-  if (s.includes('pay') || s.includes('billing') || s.includes('purchase') || s.includes('credit') || s.includes('transaction') || s.includes('confirm')) {
-    return <CheckCircle2 size={16} />;
-  }
-  if (s.includes('dashboard') || s.includes('view') || s.includes('display') || s.includes('panel') || s.includes('home') || s.includes('status')) {
-    return <Globe size={16} />;
-  }
-  if (s.includes('config') || s.includes('settings') || s.includes('setup') || s.includes('adjust') || s.includes('admin')) {
-    return <Settings size={16} />;
-  }
-  return <Layers size={16} />;
-};
 
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -55,16 +30,11 @@ export const SoftwareAppLayout: React.FC<{ project: Project; setLightboxImage: (
   return (
     <div className="space-y-12">
       {/* Key Features */}
-      {project.keyFeatures && (
-        <FadeInSection>
-          <div className="glass-panel p-6 md:p-8 rounded-3xl space-y-6">
-            <h3 className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2 m-0 leading-none">
-              <Sparkles size={20} className="text-blue-500" />
-              Key Features
-            </h3>
+      {hasItems(project.keyFeatures) && (
+        <Section id="features" title="Key Features" icon={Sparkles}>
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
               {project.keyFeatures.map((feat, idx: number) => (
-                <div key={idx} className="glass-card p-6 rounded-2xl relative overflow-hidden group border-transparent hover:border-blue-500/20 transition-all">
+                <div key={idx} className="glass-inset p-6 rounded-2xl relative overflow-hidden group border-transparent hover:border-blue-500/20 transition-all">
                   <div className="absolute top-0 right-0 w-32 h-32 bg-blue-500/5 rounded-full blur-[40px] pointer-events-none" />
                   <div className="flex items-center gap-3 mb-4">
                     <div className="w-10 h-10 rounded-full bg-blue-500/10 flex items-center justify-center text-blue-500 shrink-0">
@@ -72,46 +42,22 @@ export const SoftwareAppLayout: React.FC<{ project: Project; setLightboxImage: (
                     </div>
                     <h4 className="text-lg font-bold text-slate-900 dark:text-white m-0 leading-none">{feat.title}</h4>
                   </div>
-                  <p className="text-slate-600 dark:text-slate-400 text-xs leading-relaxed font-light">{feat.description}</p>
+                  <p className="text-slate-600 dark:text-slate-300 text-sm leading-relaxed font-light"><RichText text={feat.description} /></p>
                 </div>
               ))}
             </div>
-          </div>
-        </FadeInSection>
+        </Section>
       )}
 
       {/* User Flow */}
-      {project.userFlowSteps && (
-        <FadeInSection>
-          <div className="glass-panel p-6 md:p-8 rounded-3xl space-y-6">
-            <h3 className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <Workflow size={20} className="text-blue-500" />
-              User Journey & Flow
-            </h3>
-            <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-4 md:gap-2 pt-2">
-              {project.userFlowSteps.map((step: string, idx: number) => (
-                <React.Fragment key={idx}>
-                  <div className="flex items-center gap-3 md:flex-col md:text-center flex-1 relative z-10">
-                    <div className="w-8 h-8 rounded-full bg-blue-500/10 border border-blue-500/30 flex items-center justify-center text-blue-500 shrink-0 shadow-[0_0_15px_rgba(59,130,246,0.15)]">
-                      {getSoftwareStepIcon(step)}
-                    </div>
-                    <span className="text-xs font-semibold text-slate-700 dark:text-slate-300 md:max-w-[120px]">{step}</span>
-                  </div>
-                  {idx < project.userFlowSteps!.length - 1 && (
-                    <div className="hidden md:block h-[1px] flex-grow bg-gradient-to-r from-blue-500/30 to-blue-500/5 relative -top-3" />
-                  )}
-                  {idx < project.userFlowSteps!.length - 1 && (
-                    <div className="md:hidden w-[1px] h-6 bg-blue-500/20 ml-4" />
-                  )}
-                </React.Fragment>
-              ))}
-            </div>
-          </div>
-        </FadeInSection>
+      {hasItems(project.userFlowSteps) && (
+        <Section id="user-flow" title="User Journey & Flow" icon={Workflow}>
+          <FlowRail steps={project.userFlowSteps} />
+        </Section>
       )}
 
       {/* System Architecture */}
-      <FadeInSection>
+      <Section id="architecture" title={showArchitecture ? 'Architecture & Stack' : 'Tech Stack'} bare>
         <div className={`grid grid-cols-1 gap-8 ${showArchitecture ? 'lg:grid-cols-12' : ''}`}>
           {showArchitecture && (
           <div className="lg:col-span-8 glass-panel p-6 md:p-8 rounded-3xl space-y-6 flex flex-col justify-between">
@@ -120,7 +66,7 @@ export const SoftwareAppLayout: React.FC<{ project: Project; setLightboxImage: (
               System Architecture
             </h3>
             {project.architectureText && (
-              <p className="text-slate-500 dark:text-slate-400 text-xs leading-relaxed mb-4">{project.architectureText}</p>
+              <p className="text-slate-600 dark:text-slate-300 text-sm leading-relaxed font-light mb-4"><RichText text={project.architectureText} /></p>
             )}
 
             {archImages.length > 0 && (
@@ -133,7 +79,7 @@ export const SoftwareAppLayout: React.FC<{ project: Project; setLightboxImage: (
                     exit={{ opacity: 0, x: -30 }}
                     transition={{ duration: 0.35, ease: 'easeInOut' }}
                     {...zoomableProps(() => setLightboxImage(archImages[archIdx]), `View larger: architecture diagram ${archIdx + 1}`)}
-                    className="glass-card p-3 rounded-2xl overflow-hidden cursor-zoom-in group aspect-video relative flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                    className="glass-inset p-3 rounded-2xl overflow-hidden cursor-zoom-in group aspect-video relative flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
                   >
                     <img src={archImages[archIdx]} alt={`Architecture Diagram ${archIdx + 1}`} className="w-full h-full object-contain rounded-xl" />
                     <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
@@ -146,13 +92,13 @@ export const SoftwareAppLayout: React.FC<{ project: Project; setLightboxImage: (
                   <>
                     <button
                       onClick={prevArch}
-                      className="absolute left-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full glass-pill flex items-center justify-center text-slate-700 dark:text-white hover:bg-white/20 transition-all shadow-lg z-20"
+                      className="absolute left-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full glass-pill flex items-center justify-center text-slate-700 dark:text-white hover:bg-white/20 transition-all shadow-lg z-20"
                     >
                       <ChevronLeft size={16} />
                     </button>
                     <button
                       onClick={nextArch}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full glass-pill flex items-center justify-center text-slate-700 dark:text-white hover:bg-white/20 transition-all shadow-lg z-20"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full glass-pill flex items-center justify-center text-slate-700 dark:text-white hover:bg-white/20 transition-all shadow-lg z-20"
                     >
                       <ChevronRight size={16} />
                     </button>
@@ -162,7 +108,7 @@ export const SoftwareAppLayout: React.FC<{ project: Project; setLightboxImage: (
                         <button
                           key={i}
                           onClick={() => setArchIdx(i)}
-                          className="relative w-6 h-1.5 rounded-full overflow-hidden bg-slate-300 dark:bg-white/10 transition-all"
+                          className="tap-target tap-target-y relative w-6 h-1.5 rounded-full overflow-hidden bg-slate-300 dark:bg-white/10 transition-all"
                         >
                           {i === archIdx && (
                             <motion.span
@@ -188,7 +134,7 @@ export const SoftwareAppLayout: React.FC<{ project: Project; setLightboxImage: (
             </h3>
             <div className="flex flex-col gap-2">
               {project.tags.map((tech: string, idx: number) => (
-                <div key={idx} className="glass-card px-4 py-3 rounded-2xl flex items-center gap-3 border-transparent hover:border-blue-500/20">
+                <div key={idx} className="glass-inset px-4 py-3 rounded-2xl flex items-center gap-3 border-transparent hover:border-blue-500/20">
                   <div className={`${getTechColorClass(tech)} shrink-0`}>
                     {getTechIcon(tech)}
                   </div>
@@ -198,12 +144,13 @@ export const SoftwareAppLayout: React.FC<{ project: Project; setLightboxImage: (
             </div>
           </div>
         </div>
-      </FadeInSection>
+      </Section>
 
       {/* Challenges & Optimizations */}
-      <FadeInSection>
+      {(hasItems(project.engineeringChallenges) || hasItems(project.performanceOptimizations)) && (
+      <Section id="challenges" title="Challenges & Optimizations" bare>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          {project.engineeringChallenges && (
+          {hasItems(project.engineeringChallenges) && (
             <div className="glass-panel p-6 md:p-8 rounded-3xl space-y-6">
               <h3 className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
                 <ShieldAlert size={20} className="text-red-500" />
@@ -211,14 +158,14 @@ export const SoftwareAppLayout: React.FC<{ project: Project; setLightboxImage: (
               </h3>
               <div className="space-y-4">
                 {project.engineeringChallenges.map((item, idx: number) => (
-                  <div key={idx} className="glass-card p-4 rounded-2xl space-y-2 border-l-2 border-l-red-500/50">
+                  <div key={idx} className="glass-inset p-4 rounded-2xl space-y-2 border-l-2 border-l-red-500/50">
                     <div className="flex justify-between items-start gap-4">
-                      <h4 className="text-sm font-bold text-slate-900 dark:text-white leading-tight">{item.issue}</h4>
+                      <h4 className="text-sm font-bold text-slate-900 dark:text-white leading-tight"><RichText text={item.issue} /></h4>
                     </div>
-                    <p className="text-xs text-red-500/80 leading-relaxed"><span className="font-semibold">Impact:</span> {item.impact}</p>
+                    <p className="text-sm text-red-500/80 leading-relaxed"><span className="font-semibold">Impact:</span> <RichText text={item.impact} /></p>
                     <div className="flex gap-2 items-start pl-3.5 border-l border-slate-200 dark:border-white/5 mt-2">
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 mt-2 shrink-0" />
-                      <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed"><span className="font-semibold text-emerald-500 dark:text-emerald-400">Solution:</span> {item.solution}</p>
+                      <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed"><span className="font-semibold text-emerald-500 dark:text-emerald-400">Solution:</span> <RichText text={item.solution} /></p>
                     </div>
                   </div>
                 ))}
@@ -226,7 +173,7 @@ export const SoftwareAppLayout: React.FC<{ project: Project; setLightboxImage: (
             </div>
           )}
 
-          {project.performanceOptimizations && (
+          {hasItems(project.performanceOptimizations) && (
             <div className="glass-panel p-6 md:p-8 rounded-3xl space-y-6">
               <h3 className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
                 <Zap size={20} className="text-yellow-500" />
@@ -234,27 +181,23 @@ export const SoftwareAppLayout: React.FC<{ project: Project; setLightboxImage: (
               </h3>
               <div className="space-y-3.5">
                 {project.performanceOptimizations.map((opt: string, idx: number) => (
-                  <div key={idx} className="flex gap-3 items-center glass-card p-3 rounded-2xl border-transparent hover:border-emerald-500/20">
+                  <div key={idx} className="flex gap-3 items-center glass-inset p-3 rounded-2xl border-transparent hover:border-emerald-500/20">
                     <div className="w-6 h-6 rounded-full bg-emerald-500/10 flex items-center justify-center text-emerald-500 shrink-0 shadow-[0_0_10px_rgba(16,185,129,0.1)]">
                       <Check size={14} />
                     </div>
-                    <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">{opt}</span>
+                    <span className="text-sm font-semibold text-slate-700 dark:text-slate-300"><RichText text={opt} /></span>
                   </div>
                 ))}
               </div>
             </div>
           )}
         </div>
-      </FadeInSection>
+      </Section>
+      )}
 
       {/* Visual Showcase */}
       {project.visualShowcase && project.visualShowcase.length > 0 && (
-        <FadeInSection>
-          <div className="glass-panel p-6 md:p-8 rounded-3xl space-y-6">
-            <h3 className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <Image size={20} className="text-blue-500" />
-              Visual Showcase
-            </h3>
+        <Section id="showcase" title="Visual Showcase" icon={Image}>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
               {project.visualShowcase.map((img: string, idx: number) => (
                 <div
@@ -269,30 +212,18 @@ export const SoftwareAppLayout: React.FC<{ project: Project; setLightboxImage: (
                 </div>
               ))}
             </div>
-          </div>
-        </FadeInSection>
+        </Section>
       )}
 
       {/* Impact Metrics */}
-      {project.impact && project.impact.length > 0 && (
-        <FadeInSection>
-          <div className="glass-panel p-6 md:p-8 rounded-3xl space-y-6">
-            <h3 className="text-xl font-bold text-slate-900 dark:text-white">Impact</h3>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              {project.impact.map((metric, idx) => (
-                <MetricCounter key={idx} metric={metric} />
-              ))}
-            </div>
-          </div>
-        </FadeInSection>
-      )}
+      <MetricGrid title="Impact" metrics={project.impact} />
 
       {/* Results Metrics */}
       <MetricGrid title="Results" metrics={project.result} />
 
       {/* Learnings & Roadmap */}
       {(hasText(project.whatILearned) || hasItems(project.nextVersion)) && (
-        <FadeInSection>
+        <Section id="learnings" title="Learnings & Roadmap" bare>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           {hasText(project.whatILearned) && (
           <div className="glass-panel p-6 md:p-8 rounded-3xl space-y-4 relative overflow-hidden">
@@ -301,8 +232,8 @@ export const SoftwareAppLayout: React.FC<{ project: Project; setLightboxImage: (
               <BookOpen size={20} className="text-blue-500" />
               What I Learned
             </h3>
-            <p className="text-slate-600 dark:text-slate-400 text-sm leading-relaxed whitespace-pre-line font-light">
-              {project.whatILearned}
+            <p className="text-slate-600 dark:text-slate-300 text-sm leading-relaxed whitespace-pre-line font-light">
+              <RichText text={project.whatILearned} />
             </p>
           </div>
           )}
@@ -315,16 +246,16 @@ export const SoftwareAppLayout: React.FC<{ project: Project; setLightboxImage: (
               </h3>
               <ul className="space-y-3">
                 {project.nextVersion.map((step: string, idx: number) => (
-                  <li key={idx} className="flex gap-2.5 items-start text-sm text-slate-600 dark:text-slate-400">
+                  <li key={idx} className="flex gap-2.5 items-start text-sm text-slate-600 dark:text-slate-300">
                     <span className="w-1.5 h-1.5 rounded-full bg-purple-400 mt-2 shrink-0" />
-                    {step}
+                    <RichText text={step} />
                   </li>
                 ))}
               </ul>
             </div>
           )}
         </div>
-        </FadeInSection>
+        </Section>
       )}
     </div>
   );

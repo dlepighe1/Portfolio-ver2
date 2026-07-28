@@ -61,6 +61,15 @@ export default function BackgroundLayer({ isDark = true }: BackgroundLayerProps)
                     animation: 'gradientShift 20s ease-in-out infinite',
                 }}
             />
+            {/* ── Film grain — one fixed layer kills the "flat plastic" glass look
+                   far cheaper than per-card noise overlays ── */}
+            <div
+                className="absolute inset-0 mix-blend-overlay"
+                style={{
+                    opacity: isDark ? 0.05 : 0.035,
+                    backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")`,
+                }}
+            />
             {/* ── Premium Animated SVG Waves ── */}
             <AnimatedWaves isDark={isDark} />
         </div>

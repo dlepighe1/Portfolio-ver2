@@ -5,6 +5,8 @@ import { useProjects } from '../lib/ProjectsContext';
 import { Project, ProjectCategory } from '../types';
 import { Link } from 'react-router-dom';
 import { hotspotToObjectPosition } from '../lib/hotspot';
+import { useReveal } from '../hooks/useReveal';
+import { DUR, EASE } from '../lib/motion';
 
 const ProjectCard: React.FC<{ 
   project: Project; 
@@ -31,8 +33,16 @@ const ProjectCard: React.FC<{
       <div className={`relative ${featured ? 'h-[240px]' : 'h-[200px]'} overflow-hidden w-full shrink-0`}>
          {/* Gradient fade into content area */}
          <div className="absolute inset-0 bg-gradient-to-t from-[#020617]/85 via-transparent to-transparent z-10 pointer-events-none" />
-         {/* Bottom blur blend — creates frosted glass transition between image and text */}
-         <div className="absolute bottom-0 left-0 right-0 h-16 z-20 pointer-events-none" style={{ backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)', maskImage: 'linear-gradient(to top, black 0%, transparent 100%)', WebkitMaskImage: 'linear-gradient(to top, black 0%, transparent 100%)' }} />
+         {/* Bottom blend between image and content.
+             This was a masked backdrop-filter, which is the worst case for the
+             compositor: a blur nested inside the card's own blur, so the
+             backdrop got sampled and re-blurred twice per card, on every card in
+             the grid. A masked gradient produces the same soft hand-off into the
+             text area at no sampling cost. */}
+         <div
+           className="absolute bottom-0 left-0 right-0 h-16 z-20 pointer-events-none"
+           style={{ background: 'linear-gradient(to top, rgb(2 6 23 / 0.85), transparent)' }}
+         />
          <motion.img
            src={project.image}
            alt={project.title}
@@ -79,7 +89,7 @@ const ProjectCard: React.FC<{
           <div className="flex items-center gap-3 mt-5 pt-4 border-t border-white/5">
              <Link 
               to={`/projects/${project.id}`}
-              className={`inline-flex items-center justify-center gap-2 rounded-full font-bold transition-all duration-300 w-full md:w-auto
+              className={`inline-flex items-center justify-center gap-2 min-h-11 rounded-full font-bold transition-all duration-300 w-full md:w-auto
                 ${featured 
                   ? 'bg-blue-600 text-white px-6 py-2.5 text-xs md:text-sm shadow-[0_0_15px_rgba(37,99,235,0.4)] hover:shadow-[0_0_25px_rgba(37,99,235,0.6)] hover:bg-blue-500 hover:scale-105' 
                   : 'glass-pill px-4 py-2 text-xs text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:scale-105 border-transparent'
@@ -97,13 +107,13 @@ const ProjectCard: React.FC<{
               <ArrowRight size={featured ? 16 : 14} />
             </Link>
 
-            <div className="flex gap-2 ml-auto">
+            <div className="flex gap-1 ml-auto">
               {project.demoUrl && (
                 <a 
                   href={project.demoUrl} 
                   target="_blank" 
                   rel="noreferrer"
-                  className="p-2 text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 rounded-full transition-colors border border-transparent hover:border-slate-200 dark:hover:border-white/10"
+                  className="grid place-items-center w-11 h-11 text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 rounded-full transition-colors border border-transparent hover:border-slate-200 dark:hover:border-white/10"
                   title="Live Demo"
                 >
                   <Globe size={16} />
@@ -114,7 +124,7 @@ const ProjectCard: React.FC<{
                   href={project.githubUrl} 
                   target="_blank" 
                   rel="noreferrer"
-                  className="p-2 text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 rounded-full transition-colors border border-transparent hover:border-slate-200 dark:hover:border-white/10"
+                  className="grid place-items-center w-11 h-11 text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 rounded-full transition-colors border border-transparent hover:border-slate-200 dark:hover:border-white/10"
                   title="GitHub Repo"
                 >
                   <Github size={16} />
@@ -131,6 +141,7 @@ const ProjectCard: React.FC<{
 const Projects: React.FC = () => {
   const { projects, loading } = useProjects();
   const [activeFilter, setActiveFilter] = useState<ProjectCategory | 'All'>('All');
+  const ctaRef = useReveal<HTMLDivElement>();
 
   const filters: (ProjectCategory | 'All')[] = ['All', 'Software', 'Data Science', 'UI/UX Design', 'AI Innovations'];
 
@@ -216,7 +227,7 @@ const Projects: React.FC = () => {
               <button
                 key={filter}
                 onClick={() => setActiveFilter(filter)}
-                className={`relative px-4 py-2 rounded-full text-xs font-medium transition-colors duration-200 cursor-pointer ${
+                className={`relative inline-flex items-center justify-center min-h-11 min-w-11 px-fl-md rounded-full text-xs font-medium transition-colors duration-200 cursor-pointer ${
                   activeFilter === filter
                     ? 'text-white'
                     : 'dark:bg-white/[0.06] bg-slate-200/80 border border-slate-300 dark:border-white/10 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-300/80 dark:hover:bg-white/10'
@@ -287,13 +298,11 @@ const Projects: React.FC = () => {
         </div>
 
         {/* --- DIV 4: Call to Action (Reduced Size) --- */}
-        <motion.div 
-          initial={{ opacity: 0, scale: 0.95 }}
-          whileInView={{ opacity: 1, scale: 1 }}
-          viewport={{ once: true }}
-          className="mt-20 flex justify-center"
-        >
-          <div className="glass-card rounded-2xl p-8 md:p-10 text-center relative overflow-hidden max-w-3xl w-full">
+        {/* The reveal is on the glass card itself, not on a wrapper around it —
+            a fading wrapper becomes the card's backdrop root and the glass then
+            samples a transparent surface instead of the page behind it. */}
+        <div className="mt-fl-2xl flex justify-center">
+          <div className="reveal glass-card rounded-fl-xl p-fl-lg md:p-fl-xl text-center relative overflow-hidden max-w-3xl w-full" ref={ctaRef}>
              {/* Decorative Blurs */}
              <div className="absolute top-0 right-0 w-64 h-64 bg-blue-600/10 rounded-full blur-[80px] translate-x-1/2 -translate-y-1/2 pointer-events-none" />
              <div className="absolute bottom-0 left-0 w-64 h-64 bg-blue-600/10 rounded-full blur-[80px] -translate-x-1/2 translate-y-1/2 pointer-events-none" />
@@ -324,7 +333,7 @@ const Projects: React.FC = () => {
                </div>
              </div>
           </div>
-        </motion.div>
+        </div>
 
       </div>
     </div>

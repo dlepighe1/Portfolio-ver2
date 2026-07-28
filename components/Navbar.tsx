@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { NavLink } from 'react-router-dom';
 import { Menu, X, Moon, Sun, Download } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
+import { PROFILE_LINKS } from '../constants';
+import { DUR, EASE, SPRING } from '../lib/motion';
 
 interface NavbarProps {
   isDark: boolean;
@@ -19,11 +21,14 @@ const Navbar: React.FC<NavbarProps> = ({ isDark, toggleTheme }) => {
 
   return (
     <>
+      {/* A 100px drop with a soft spring took most of a second to settle, which
+          is a long time to watch the primary navigation arrive. Short travel and
+          a critically-damped spring put it in place without overshoot. */}
       <motion.nav
-        initial={{ y: -100, opacity: 0 }}
+        initial={{ y: -16, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
-        transition={{ delay: 0.3, type: 'spring', stiffness: 100 }}
-        className="fixed top-6 left-0 right-0 z-50 px-4 sm:px-6 pointer-events-none"
+        transition={{ ...SPRING, delay: 0.15 }}
+        className="fixed top-6 left-0 right-0 z-50 px-fl-md sm:px-fl-lg pointer-events-none"
       >
         <div className="max-w-7xl mx-auto flex items-center justify-between">
 
@@ -58,7 +63,10 @@ const Navbar: React.FC<NavbarProps> = ({ isDark, toggleTheme }) => {
                           layoutId="navbar-indicator"
                           className={`absolute inset-0 rounded-full ${isDark ? 'bg-white/[0.12]' : 'bg-black/[0.06]'}`}
                           style={{ boxShadow: isDark ? '0 0 12px rgba(59,130,246,0.15)' : 'none' }}
-                          transition={{ type: "spring", stiffness: 350, damping: 30 }}
+                          // Critically damped: the pill slides to the new tab and
+                          // stops. Overshoot here would read as the indicator
+                          // being unsure which tab it landed on.
+                          transition={SPRING}
                         />
                       )}
                       <span className="relative z-10">{link.label}</span>
@@ -84,13 +92,17 @@ const Navbar: React.FC<NavbarProps> = ({ isDark, toggleTheme }) => {
               {isDark ? <Moon size={20} /> : <Sun size={20} />}
             </button>
 
-            <a
-              href="#"
-              className="hidden sm:inline-flex items-center gap-2 bg-blue-500 hover:bg-blue-400 text-white font-medium py-2 px-5 text-sm rounded-full transition-all duration-300 shadow-[0_0_15px_rgba(59,130,246,0.3)] hover:shadow-[0_0_25px_rgba(59,130,246,0.5)] transform hover:-translate-y-0.5"
-            >
-              <Download size={14} />
-              <span>Download CV</span>
-            </a>
+            {PROFILE_LINKS.resume && (
+              <a
+                href={PROFILE_LINKS.resume}
+                target="_blank"
+                rel="noreferrer"
+                className="hidden sm:inline-flex items-center gap-2 bg-blue-500 hover:bg-blue-400 text-white font-medium py-2 px-5 text-sm rounded-full transition-all duration-300 shadow-[0_0_15px_rgba(59,130,246,0.3)] hover:shadow-[0_0_25px_rgba(59,130,246,0.5)] transform hover:-translate-y-0.5"
+              >
+                <Download size={14} />
+                <span>Download CV</span>
+              </a>
+            )}
 
             {/* Mobile Toggle Button */}
             <div className="md:hidden">
@@ -109,10 +121,13 @@ const Navbar: React.FC<NavbarProps> = ({ isDark, toggleTheme }) => {
       {/* Mobile Menu Overlay */}
       <AnimatePresence>
         {isOpen && (
+          // The sheet drops from the toggle that opened it and returns the same
+          // way. Enter and exit share a path; only the duration differs.
           <motion.div
-            initial={{ opacity: 0, scale: 0.95, y: -20 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.95, y: -20 }}
+            initial={{ opacity: 0, scale: 0.96, y: -8 }}
+            animate={{ opacity: 1, scale: 1, y: 0, transition: { duration: DUR.base, ease: EASE.out } }}
+            exit={{ opacity: 0, scale: 0.97, y: -8, transition: { duration: DUR.fast, ease: EASE.out } }}
+            style={{ transformOrigin: 'top right' }}
             className="fixed inset-x-4 top-24 z-40 md:hidden"
           >
             <div className={`glass-panel rounded-2xl p-2 flex flex-col gap-1`}>

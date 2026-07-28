@@ -126,29 +126,163 @@
   --accent-950: 217 92% 95%;
 }
 
+/* ── Fluid scale ───────────────────────────────────────────────────────────────
+ * Type, space and radius all interpolate linearly between a 360px and a 1440px
+ * viewport, then clamp at both ends. Every value is computed from the same
+ * two anchor widths:
+ *
+ *   slope     = (max - min) / (90rem - 22.5rem)
+ *   intercept = min - slope * 22.5rem
+ *   value     = clamp(min, intercept + slope*100 * 1vw, max)
+ *
+ * Because every step shares those anchors, the whole system grows at one rate —
+ * headings never outrun their padding, and there is no breakpoint at which the
+ * rhythm visibly snaps. Do not hand-edit a single value; recompute the pair.
+ * ───────────────────────────────────────────────────────────────────────────── */
+:root {
+  /* Type — 11→12.5, 12.5→14, 16→18, 18→22, 21→28, 24→36, 28→44, 32→52 px.
+     The top three keep the previously agreed ceilings (h1 tops out at 52px). */
+  --step--2: clamp(0.6875rem, 0.6563rem + 0.1389vw, 0.7813rem);
+  --step--1: clamp(0.7813rem, 0.75rem + 0.1389vw, 0.875rem);
+  --step-0:  clamp(1rem, 0.9583rem + 0.1852vw, 1.125rem);
+  --step-1:  clamp(1.125rem, 1.0417rem + 0.3704vw, 1.375rem);
+  --step-2:  clamp(1.3125rem, 1.1667rem + 0.6481vw, 1.75rem);
+  --step-3:  clamp(1.5rem, 1.25rem + 1.1111vw, 2.25rem);
+  --step-4:  clamp(1.75rem, 1.4167rem + 1.4815vw, 2.75rem);
+  --step-5:  clamp(2rem, 1.5833rem + 1.8519vw, 3.25rem);
+
+  /* Space — 2→3, 4→6, 8→12, 12→18, 16→24, 24→40, 32→56, 48→80, 64→112 px */
+  --space-3xs: clamp(0.125rem, 0.1042rem + 0.0926vw, 0.1875rem);
+  --space-2xs: clamp(0.25rem, 0.2083rem + 0.1852vw, 0.375rem);
+  --space-xs:  clamp(0.5rem, 0.4167rem + 0.3704vw, 0.75rem);
+  --space-sm:  clamp(0.75rem, 0.625rem + 0.5556vw, 1.125rem);
+  --space-md:  clamp(1rem, 0.8333rem + 0.7407vw, 1.5rem);
+  --space-lg:  clamp(1.5rem, 1.1667rem + 1.4815vw, 2.5rem);
+  --space-xl:  clamp(2rem, 1.5rem + 2.2222vw, 3.5rem);
+  --space-2xl: clamp(3rem, 2.3333rem + 2.963vw, 5rem);
+  --space-3xl: clamp(4rem, 3rem + 4.4444vw, 7rem);
+
+  /* Radius — 10→12, 14→18, 16→22, 20→28, 24→34 px */
+  --radius-sm:  clamp(0.625rem, 0.5833rem + 0.1852vw, 0.75rem);
+  --radius-md:  clamp(0.875rem, 0.7917rem + 0.3704vw, 1.125rem);
+  --radius-lg:  clamp(1rem, 0.875rem + 0.5556vw, 1.375rem);
+  --radius-xl:  clamp(1.25rem, 1.0833rem + 0.7407vw, 1.75rem);
+  --radius-2xl: clamp(1.5rem, 1.2917rem + 0.9259vw, 2.125rem);
+
+  /* ── Motion — mirrors lib/motion.ts. Edit both together. ──
+   * There is deliberately no `--ease-in`. An accelerating curve starts slow at
+   * exactly the moment the user is watching most closely, so it reads as lag
+   * rather than as motion. Exits decelerate too — they are simply shorter. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-out-soft: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-overshoot: cubic-bezier(0.34, 1.4, 0.64, 1);
+
+  --dur-instant: 120ms;
+  --dur-fast: 160ms;
+  --dur-base: 220ms;
+  --dur-slow: 280ms;
+  --dur-slower: 420ms;
+}
+
 body {
-  font-family: 'Optima', 'Space Grotesk', sans-serif;
+  /* Space Grotesk first: Optima only exists on macOS, so leading with it
+     gave Mac visitors different typography than everyone else. */
+  font-family: 'Space Grotesk', 'Optima', ui-sans-serif, system-ui, sans-serif;
   background-color: hsl(var(--background-50));
   color: hsl(var(--text-950));
   overflow: hidden;
   margin: 0;
-  /* Responsive body text: 16px minimum, 20px maximum */
-  font-size: clamp(1rem, 1vw + 0.75rem, 1.25rem);
+  font-size: var(--step-0);
   line-height: 1.6;
+  /* Stops sub-pixel text jitter while composited layers fade in/out. */
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 h1, h2, h3, h4, h5, h6 {
-  font-family: 'Optima', 'Space Grotesk', sans-serif;
-  line-height: 1.2;
+  font-family: 'Space Grotesk', 'Optima', ui-sans-serif, system-ui, sans-serif;
+  text-wrap: balance;
 }
-h1 {
-  /* Headlines dynamically max out at 52px per user request */
-  font-size: clamp(2rem, 4vw + 1rem, 3.25rem);
+/* Tracking and leading are size-specific, never one value for every heading.
+   Letters read progressively too far apart as type grows, so large display
+   text needs negative tracking and tight leading; small headings need almost
+   none. A single global `letter-spacing` is always wrong somewhere. */
+h1 { font-size: var(--step-5); line-height: 1.06; letter-spacing: -0.025em; }
+h2 { font-size: var(--step-4); line-height: 1.1;  letter-spacing: -0.02em; }
+h3 { font-size: var(--step-3); line-height: 1.18; letter-spacing: -0.015em; }
+h4 { font-size: var(--step-2); line-height: 1.25; letter-spacing: -0.01em; }
+h5, h6 { line-height: 1.3; letter-spacing: -0.005em; }
+
+/* `pretty` stops the last line of a paragraph orphaning a single word. */
+p { text-wrap: pretty; }
+
+/* ── Press feedback ───────────────────────────────────────────────────────────
+ * Every pressable surface confirms the press instantly. Without it the
+ * interface reads as not having heard the user at all — this is the single
+ * cheapest thing that makes a page feel responsive.
+ *
+ * Applied on :active (pointer-down), never on click, so the feedback lands
+ * before the navigation does. */
+/* The independent `scale` property is used rather than `transform: scale()` so
+   this composes with Tailwind's transform-based utilities instead of replacing
+   them. An element with `hover:scale-105` still dips on press; a `transform`
+   rule here would simply lose to the more specific utility class. */
+a, button, [role='button'], summary {
+  transition: scale var(--dur-instant) var(--ease-out);
 }
-h2 {
-  font-size: clamp(1.75rem, 3vw + 1rem, 2.75rem);
+a:active, button:active, [role='button']:active, summary:active {
+  scale: 0.97;
 }
-h3 {
-  font-size: clamp(1.5rem, 2vw + 1rem, 2.25rem);
+/* Full-width surfaces would visibly shrink away from their own edges. */
+.press-none:active { scale: 1; }
+
+/* Hover effects are gated: touch devices fire :hover on tap, which leaves
+   elements stuck in a hover state after the finger lifts. */
+@media (hover: hover) and (pointer: fine) {
+  .hover-lift {
+    transition: translate var(--dur-fast) var(--ease-out);
+  }
+  .hover-lift:hover { translate: 0 -2px; }
+}
+
+/* ── Touch target minimum ─────────────────────────────────────────────────────
+ * Grows a control's *hit* area without growing the control itself, via a
+ * transparent centred pseudo-element.
+ *
+ * Deliberately narrow in scope. The obvious move — put this on every small
+ * control — backfires: two controls 8px apart both grow a 44px box, the boxes
+ * overlap, and whichever paints last silently steals taps aimed at the other.
+ * That is worse than a small target, because it fails in a way the user cannot
+ * see. Controls that sit close to a neighbour are given real size instead
+ * (`w-11 h-11`); this is only for isolated controls, and for rows of pagination
+ * dots which can grow vertically without colliding.
+ *
+ * Coarse pointers only. With a mouse the visible control already matches the
+ * cursor's precision. */
+@media (pointer: coarse) {
+  .tap-target { position: relative; }
+  .tap-target::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    translate: -50% -50%;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    /* Purely a hit area — never paints, never affects layout. */
+  }
+  /* Pagination dots: 6px wide, 8px apart. A 44px-wide box each would overlap
+     two neighbours. Grow only on the axis that has room, and widen just to the
+     WCAG 2.5.8 minimum horizontally. */
+  .tap-target-y::after { width: max(100%, 24px); height: 44px; }
+}
+
+/* Controls revealed on hover are unreachable on touch, where hover does not
+   exist. Where the control is the only way to reach something (a credential
+   link, a carousel arrow), it must be visible unconditionally. */
+@media (hover: none) {
+  .hover-reveal { opacity: 1 !important; translate: none !important; }
 }
 
 /* View Transitions configuration for theme toggle */
@@ -186,91 +320,225 @@ h3 {
   transition: background 0.5s ease-in-out, border-color 0.5s ease-in-out, color 0.5s ease-in-out, box-shadow 0.5s ease-in-out;
 }
 
-/*
- * Scroll-in Color Fix:
- * When a parent element animates opacity (0→1), the browser creates an offscreen
- * compositing layer that causes backdrop-filter to sample a transparent surface,
- * producing a grey/colorless washout. By setting contain: layout style on glass
- * elements we force the browser to resolve their stacking contexts independently,
- * so their backdrop-filter always samples the real background behind the page.
- * NOTE: will-change: transform is intentionally omitted - it creates a separate
- * stacking context that breaks backdrop-filter on Chromium, causing grey patches.
- */
-.glass-card, .glass-panel, .glass-pill {
-  contain: layout style;
+/* ── Why there is no `contain` or `translateZ(0)` on the glass classes ─────────
+ *
+ * Both used to be here as a workaround for backdrop-filter washing out grey
+ * during scroll reveals. They made the real bug worse rather than fixing it.
+ *
+ * The actual mechanism: per the Filter Effects spec, the nearest ancestor with
+ * `opacity < 1` (or filter/mask/contain:paint) becomes the *backdrop root* for
+ * any descendant using backdrop-filter. While a reveal wrapper animated
+ * opacity 0→1, every glass panel inside it sampled that wrapper's own
+ * offscreen surface — which is transparent — instead of the page behind it.
+ * `transform: translateZ(0)` then pinned the result into a permanently
+ * promoted composited layer, and `contain` isolated it further, so once
+ * Chromium had rasterised a bad tile it had no reason to ever redraw it. The
+ * result was a frozen rectangle of flat fill, offset by exactly the reveal's
+ * travel distance, with its text missing — until a reload forced a re-raster.
+ *
+ * The fix is structural, not a property: nothing that wraps a glass surface
+ * animates opacity any more. Reveals run on the glass element itself (see the
+ * `.reveal` block below), where its own opacity is applied *after* the
+ * backdrop is sampled, which is well-defined and renders correctly. With that
+ * settled, both hacks became unnecessary — and removing them lets the
+ * compositor drop these layers when they are idle, which is also what makes
+ * the page cheap to scroll on a weak GPU.
+ *
+ * Do not reintroduce `contain`, `translateZ(0)`, `will-change`, `isolation`,
+ * or `mix-blend-mode` on any element that has, or contains, a backdrop-filter. */
+
+/* ── Scroll reveal ─────────────────────────────────────────────────────────────
+ * Driven by one shared IntersectionObserver (hooks/useReveal.ts) that only ever
+ * toggles a class — the animation itself is a plain CSS transition, so it runs
+ * on the compositor with zero per-frame JavaScript. That matters twice over:
+ * it keeps the main thread free on weak CPUs, and it means dozens of panels can
+ * reveal at once without React re-rendering any of them.
+ *
+ * `translate` is used rather than `transform` so an element can still carry its
+ * own transform (hover lift, centring) without the two fighting.
+ *
+ * On completion `.is-settled` removes the transition and resets `translate` to
+ * `none`, returning the element to a completely static, unpromoted state. */
+.reveal {
+  opacity: 0;
+  translate: 0 var(--reveal-y, 10px);
+  transition:
+    opacity var(--dur-slow) var(--ease-out) var(--reveal-delay, 0ms),
+    translate var(--dur-slow) var(--ease-out) var(--reveal-delay, 0ms);
+}
+.reveal.is-visible {
+  opacity: 1;
+  translate: 0 0;
+}
+.reveal.is-settled {
+  opacity: 1;
+  translate: none;
+  transition: none;
+}
+/* No JS: content must never be stuck invisible. */
+.no-js .reveal { opacity: 1; translate: none; }
+
+/* Motion-only variant — travel, no fade.
+ *
+ * Use this on any wrapper that *contains* a glass surface rather than being one.
+ * Fading a wrapper gives it `opacity < 1`, which makes it the backdrop root for
+ * every backdrop-filter inside it, and those panels then sample the wrapper's
+ * transparent offscreen surface instead of the page. The result is the grey
+ * wash this codebase has fought before. `translate` creates no backdrop root,
+ * so the panels keep sampling the real background for the whole animation.
+ *
+ * Travel is slightly longer here to compensate for the missing fade. */
+.reveal-lift {
+  translate: 0 var(--reveal-y, 14px);
+  transition: translate var(--dur-slow) var(--ease-out) var(--reveal-delay, 0ms);
+}
+.reveal-lift.is-visible { translate: 0 0; }
+.reveal-lift.is-settled { translate: none; transition: none; }
+
+/* ── Liquid Glass tokens — iOS 26 lens optics, tuned for GPU cost ──
+ * The liquid look comes from color bleed-through (saturate) and specular
+ * rims, NOT from huge blur radii. Blur cost grows ~radius², so we keep
+ * saturation high and cap blur; mobile GPUs get a lower tier.
+ *
+ * `--glass-tier-*` is set by lib/deviceTier.ts on <html> when the machine
+ * reports few cores / little memory, or when the compositor is software-only.
+ * Blur is the single most expensive thing on this page when there is no GPU,
+ * so that is what the low tier gives up first — the specular rims and the
+ * saturation, which cost nothing, are what actually carry the look. */
+:root {
+  --glass-blur-lg: 20px;   /* panels */
+  --glass-blur-md: 16px;   /* floating pills / navbar */
+  --glass-blur-sm: 12px;   /* interactive cards */
+  --glass-saturate: 180%;
+}
+@media (max-width: 767px) {
+  :root { --glass-blur-lg: 14px; --glass-blur-md: 10px; --glass-blur-sm: 8px; }
+}
+/* Weak CPU / software compositing: halve the blur radius, which quarters its
+   cost, and lean harder on saturation to keep the surface feeling live. */
+html[data-tier='low'] {
+  --glass-blur-lg: 8px;
+  --glass-blur-md: 7px;
+  --glass-blur-sm: 6px;
+  --glass-saturate: 200%;
 }
 
-/* Base Panel - Liquid Glass Level 1 (iOS 26+ inspired) */
+.glass-panel, .glass-pill, .glass-card {
+  position: relative;
+}
+
+/* Base Panel — Liquid Glass Level 1 */
 .glass-panel {
-  background: linear-gradient(135deg, hsl(var(--background-100) / 0.2), hsl(var(--background-200) / 0.05));
-  backdrop-filter: blur(36px) saturate(200%) brightness(1.1);
-  -webkit-backdrop-filter: blur(36px) saturate(200%) brightness(1.1);
-  border: 1px solid hsl(var(--text-50) / 0.1);
-  border-top: 1px solid hsl(var(--text-50) / 0.25);
-  border-left: 1px solid hsl(var(--text-50) / 0.15);
+  background: linear-gradient(135deg, hsl(var(--background-100) / 0.20), hsl(var(--background-200) / 0.06));
+  backdrop-filter: blur(var(--glass-blur-lg)) saturate(var(--glass-saturate));
+  -webkit-backdrop-filter: blur(var(--glass-blur-lg)) saturate(var(--glass-saturate));
+  border: 1px solid hsl(var(--text-50) / 0.10);
+  border-top: 1px solid hsl(var(--text-50) / 0.28);
+  border-left: 1px solid hsl(var(--text-50) / 0.16);
+  /* Lens rim: bright specular top edge, faint refraction return on the bottom */
   box-shadow:
     0 12px 40px 0 rgba(0, 0, 0, 0.25),
-    inset 0 1px 1px 0 hsl(var(--text-50) / 0.2),
-    inset 0 -1px 2px 0 rgba(0, 0, 0, 0.1),
+    inset 0 1px 1px 0 hsl(var(--text-50) / 0.22),
+    inset 0 -1px 1px 0 hsl(var(--text-50) / 0.07),
     inset 0 0 12px 0 hsl(var(--text-50) / 0.05);
-  transform: translateZ(0);
-  transition: background 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease;
+  transition:
+    background var(--dur-slower) var(--ease-in-out),
+    border-color var(--dur-slower) var(--ease-in-out);
 }
 
-/* Floating Pill (Navbar) - Liquid Glass Level 2 */
+/* Floating Pill (Navbar) — Liquid Glass Level 2 */
 .glass-pill {
-  background: linear-gradient(135deg, hsl(var(--background-200) / 0.3), hsl(var(--background-300) / 0.1));
-  backdrop-filter: blur(40px) saturate(220%) brightness(1.12);
-  -webkit-backdrop-filter: blur(40px) saturate(220%) brightness(1.12);
+  background: linear-gradient(135deg, hsl(var(--background-200) / 0.30), hsl(var(--background-300) / 0.10));
+  backdrop-filter: blur(var(--glass-blur-md)) saturate(var(--glass-saturate));
+  -webkit-backdrop-filter: blur(var(--glass-blur-md)) saturate(var(--glass-saturate));
   border: 1px solid hsl(var(--text-50) / 0.12);
-  border-top: 1px solid hsl(var(--text-50) / 0.3);
-  border-left: 1px solid hsl(var(--text-50) / 0.2);
+  border-top: 1px solid hsl(var(--text-50) / 0.32);
+  border-left: 1px solid hsl(var(--text-50) / 0.20);
   border-radius: 9999px;
   box-shadow:
     0 10px 25px -5px rgba(0, 0, 0, 0.25),
     inset 0 1px 2px 0 hsl(var(--text-50) / 0.25),
-    inset 0 -1px 2px 0 rgba(0, 0, 0, 0.1),
-    inset 0 0 15px 0 hsl(var(--text-50) / 0.1);
-  transform: translateZ(0);
-  transition: background 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease;
+    inset 0 -1px 1px 0 hsl(var(--text-50) / 0.08),
+    inset 0 0 15px 0 hsl(var(--text-50) / 0.08);
+  transition:
+    background var(--dur-slower) var(--ease-in-out),
+    border-color var(--dur-slower) var(--ease-in-out);
 }
 
-/* Interactive Cards - Liquid Glass Interactive (iOS 26+) */
+/* Interactive Cards — hover lift is GPU-only: transform + pseudo-element opacity */
 .glass-card {
   background: linear-gradient(135deg, hsl(var(--background-100) / 0.22), hsl(var(--background-200) / 0.10));
-  backdrop-filter: blur(28px) saturate(180%) brightness(1.08);
-  -webkit-backdrop-filter: blur(28px) saturate(180%) brightness(1.08);
-  border: 1px solid hsl(var(--text-50) / 0.1);
-  border-top: 1px solid hsl(var(--text-50) / 0.2);
+  backdrop-filter: blur(var(--glass-blur-sm)) saturate(var(--glass-saturate));
+  -webkit-backdrop-filter: blur(var(--glass-blur-sm)) saturate(var(--glass-saturate));
+  border: 1px solid hsl(var(--text-50) / 0.10);
+  border-top: 1px solid hsl(var(--text-50) / 0.22);
   border-left: 1px solid hsl(var(--text-50) / 0.12);
   box-shadow:
     0 4px 16px -1px rgba(0, 0, 0, 0.15),
     inset 0 1px 1px 0 hsl(var(--text-50) / 0.15),
-    inset 0 -1px 2px 0 rgba(0, 0, 0, 0.1),
-    inset 0 0 10px 0 hsl(var(--text-50) / 0.05);
-  transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
-  transform: translateZ(0);
+    inset 0 -1px 1px 0 hsl(var(--text-50) / 0.06);
+  /* Hover in is quick and decelerating; hover out is quicker still. Pointer-out
+     should never feel like the card is reluctant to let go. */
+  transition:
+    translate var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out);
 }
 
-.glass-card:hover {
-  background: linear-gradient(135deg, hsl(var(--background-200) / 0.32), hsl(var(--background-300) / 0.15));
-  border-color: hsl(var(--primary-500) / 0.3);
-  border-top-color: hsl(var(--primary-400) / 0.5);
-  border-left-color: hsl(var(--primary-400) / 0.4);
+/* Hover optics pre-composited on a pseudo-element, revealed via opacity:
+   accent ring + deeper shadow only — no sheen, there is no light source
+   in this scene so nothing should "catch light". */
+.glass-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
   box-shadow:
     0 20px 40px -8px rgba(0, 0, 0, 0.25),
-    0 8px 16px -4px rgba(0, 0, 0, 0.1),
-    inset 0 1px 2px 0 rgba(255, 255, 255, 0.3),
-    inset 0 0 15px 0 hsl(var(--primary-500) / 0.15),
-    0 0 0 1px hsl(var(--primary-500) / 0.2);
-  transform: translateY(-4px) translateZ(0) scale(1.01);
+    0 0 0 1px hsl(var(--primary-500) / 0.25),
+    inset 0 0 15px 0 hsl(var(--primary-500) / 0.12);
+  transition: opacity var(--dur-fast) var(--ease-out);
 }
 
-/* Light Mode Glass Overrides — iOS 26+ Liquid Glass */
+/* Gated: on touch, :hover latches after the finger lifts and leaves cards
+   stuck in the lifted state. `translate` rather than `transform` so the card
+   keeps whatever transform its layout gave it. */
+@media (hover: hover) and (pointer: fine) {
+  .glass-card:hover {
+    border-color: hsl(var(--primary-500) / 0.3);
+    border-top-color: hsl(var(--primary-400) / 0.5);
+    border-left-color: hsl(var(--primary-400) / 0.4);
+    translate: 0 -4px;
+  }
+  .glass-card:hover::after { opacity: 1; }
+}
+/* Touch gets the same affordance on press instead, where it belongs. */
+@media (hover: none) {
+  .glass-card:active::after { opacity: 1; }
+}
+
+/* Flat child surface — for elements INSIDE glass (inputs, chips, nested cards).
+   Deliberately no backdrop-filter: nesting filters forces the GPU to
+   re-sample and re-blur the backdrop once per layer — the main jank source. */
+.glass-inset {
+  background: hsl(var(--background-100) / 0.35);
+  border: 1px solid hsl(var(--text-50) / 0.10);
+  border-top-color: hsl(var(--text-50) / 0.18);
+  transition: background 0.25s ease, border-color 0.25s ease;
+}
+
+/* Readability where backdrop-filter is unsupported: near-opaque surfaces */
+@supports not (backdrop-filter: blur(1px)) {
+  .glass-panel, .glass-pill, .glass-card {
+    background: hsl(var(--background-100) / 0.92);
+  }
+}
+
+/* Light Mode — Liquid Glass over bright environments.
+   Blur/saturate inherit from the token-driven base rules above. */
 :root:not(.dark) .glass-panel {
-  background: linear-gradient(135deg, rgba(255,255,255,0.45), rgba(255,255,255,0.15));
-  backdrop-filter: blur(36px) saturate(180%) brightness(1.1);
-  -webkit-backdrop-filter: blur(36px) saturate(180%) brightness(1.1);
+  background: linear-gradient(135deg, rgba(255,255,255,0.50), rgba(255,255,255,0.18));
   border: 1px solid rgba(255,255,255,0.5);
   border-top: 1px solid rgba(255,255,255,0.95);
   border-left: 1px solid rgba(255,255,255,0.75);
@@ -278,52 +546,65 @@ h3 {
     0 4px 30px 0 rgba(0,0,0,0.06),
     0 1px 3px 0 rgba(0,0,0,0.04),
     inset 0 1px 1px 0 rgba(255,255,255,1),
-    inset 0 -1px 2px 0 rgba(0,0,0,0.03),
+    inset 0 -1px 1px 0 rgba(255,255,255,0.5),
     inset 0 0 15px 0 rgba(255,255,255,0.4);
-  transform: translateZ(0);
 }
 
 :root:not(.dark) .glass-pill {
-  background: linear-gradient(135deg, rgba(255,255,255,0.6), rgba(255,255,255,0.25));
-  backdrop-filter: blur(40px) saturate(200%) brightness(1.12);
-  -webkit-backdrop-filter: blur(40px) saturate(200%) brightness(1.12);
+  background: linear-gradient(135deg, rgba(255,255,255,0.62), rgba(255,255,255,0.28));
   border: 1px solid rgba(255,255,255,0.6);
   border-top: 1px solid rgba(255,255,255,1);
   border-left: 1px solid rgba(255,255,255,0.85);
   box-shadow:
     0 8px 24px 0 rgba(0,0,0,0.08),
     inset 0 1px 2px 0 rgba(255,255,255,1),
-    inset 0 -1px 2px 0 rgba(0,0,0,0.04),
+    inset 0 -1px 1px 0 rgba(255,255,255,0.55),
     inset 0 0 20px 0 rgba(255,255,255,0.5);
-  transform: translateZ(0);
 }
 
 :root:not(.dark) .glass-card {
-  background: linear-gradient(135deg, rgba(255,255,255,0.55), rgba(255,255,255,0.20));
-  backdrop-filter: blur(28px) saturate(160%) brightness(1.08);
-  -webkit-backdrop-filter: blur(28px) saturate(160%) brightness(1.08);
+  background: linear-gradient(135deg, rgba(255,255,255,0.58), rgba(255,255,255,0.22));
   border: 1px solid rgba(255,255,255,0.4);
   border-top: 1px solid rgba(255,255,255,0.9);
   border-left: 1px solid rgba(255,255,255,0.7);
   box-shadow:
     0 4px 16px 0 rgba(0,0,0,0.05),
     inset 0 1px 1px 0 rgba(255,255,255,0.9),
-    inset 0 -1px 2px 0 rgba(0,0,0,0.02),
-    inset 0 0 12px 0 rgba(255,255,255,0.3);
-  transform: translateZ(0);
+    inset 0 -1px 1px 0 rgba(255,255,255,0.5);
+}
+
+:root:not(.dark) .glass-card::after {
+  box-shadow:
+    0 16px 32px 0 rgba(0,0,0,0.08),
+    0 0 0 1px rgba(59,130,246,0.18),
+    inset 0 0 15px 0 rgba(59,130,246,0.12);
 }
 
 :root:not(.dark) .glass-card:hover {
-  background: linear-gradient(135deg, rgba(255,255,255,0.70), rgba(255,255,255,0.28));
   border-color: rgba(59,130,246,0.3);
   border-top-color: rgba(59,130,246,0.5);
   border-left-color: rgba(59,130,246,0.4);
+}
+
+:root:not(.dark) .glass-inset {
+  /* Slightly darker fill + visible edge so inputs/tiles keep clear
+     boundaries against white glass panels. All four borders stay the same
+     tint — a near-white top edge would vanish against the panel and leave the
+     card looking open at the top. The specular highlight moves inside the
+     border, as an inset shadow, so the outline still reads as closed. */
+  background: rgba(255, 255, 255, 0.65);
+  border: 1px solid rgba(15, 23, 42, 0.14);
   box-shadow:
-    0 16px 32px 0 rgba(0,0,0,0.08),
-    0 4px 12px 0 rgba(0,0,0,0.04),
-    inset 0 1px 2px 0 rgba(255,255,255,1),
-    inset 0 0 15px 0 rgba(59,130,246,0.15),
-    0 0 0 1px rgba(59,130,246,0.15);
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.9),
+    0 1px 2px rgba(15, 23, 42, 0.05);
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+  :root:not(.dark) .glass-panel,
+  :root:not(.dark) .glass-pill,
+  :root:not(.dark) .glass-card {
+    background: rgba(255, 255, 255, 0.92);
+  }
 }
 
 
@@ -349,16 +630,61 @@ spline-viewer::part(logo) { display: none !important; }
   100% { transform: translateX(-50%); }
 }
 
+/* ── Accessibility preferences ─────────────────────────────────────────────────
+ * Reduced motion means *gentler* motion, not none. Opacity and colour changes
+ * aid comprehension and are kept; what gets removed is positional movement,
+ * scaling and looping ambient animation — the vestibular triggers. Nuking every
+ * transition to 0.01ms also removes the fades that explain what just changed,
+ * which makes the interface harder to follow, not easier. */
 @media (prefers-reduced-motion: reduce) {
-  .animated-gradient, .animate-gradient-text { animation: none !important; }
-  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+  /* Kill looping ambient motion outright. */
+  .animated-gradient,
+  .animate-gradient-text { animation: none !important; }
+
+  /* Keep the fade, drop the travel. */
+  .reveal { translate: none !important; }
+  .reveal.is-visible { translate: none !important; }
+
+  /* No movement or scaling anywhere, including press feedback. */
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-property: opacity, color, background-color, border-color, box-shadow, fill, stroke !important;
+    transform: none !important;
+    scale: none !important;
+    translate: none !important;
+  }
+}
+
+/* Translucency itself is a documented accessibility burden: it reduces text
+   contrast and adds visual noise. Honour the OS setting by making the glass
+   opaque rather than by removing the surface. */
+@media (prefers-reduced-transparency: reduce) {
+  .glass-panel, .glass-pill, .glass-card {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: hsl(var(--background-100) / 0.96) !important;
+  }
+  :root:not(.dark) .glass-panel,
+  :root:not(.dark) .glass-pill,
+  :root:not(.dark) .glass-card {
+    background: rgba(255, 255, 255, 0.97) !important;
+  }
+}
+
+/* High contrast: near-solid fills and a border that is actually visible. */
+@media (prefers-contrast: more) {
+  .glass-panel, .glass-pill, .glass-card, .glass-inset {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: hsl(var(--background-50)) !important;
+    border-color: hsl(var(--text-950) / 0.45) !important;
+  }
 }
 
 /* GPU-accelerated smooth scrolling */
 .custom-scrollbar { scroll-behavior: smooth; -webkit-overflow-scrolling: touch; }
 
-/* Content visibility for off-screen performance */
+/* Content visibility for off-screen performance — opt-in via .cv-auto only.
+   (A global img rule caused pop-in on lightbox images and small icons.) */
 .cv-auto { content-visibility: auto; contain-intrinsic-size: auto 500px; }
-
-/* Prevent layout shift on images */
-img { content-visibility: auto; }

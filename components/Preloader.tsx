@@ -1,78 +1,88 @@
 import React from 'react';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
+
+// Circular liquid loading indicator: a slowly spinning lens ring with a
+// diagonal accent, surrounded by semi-distorted ripple rings that expand and
+// fade. Shown on first launch while the app shell (fonts + CMS data) loads;
+// route chunks and images prefetch in the background after it exits.
+const RIPPLE_COUNT = 3;
 
 const Preloader: React.FC = () => {
+  const reduce = useReducedMotion();
+
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#020617] overflow-hidden">
-      {/* Background Ripples - Reduced Radius */}
-      <div className="absolute inset-0 flex items-center justify-center opacity-20 pointer-events-none">
-        <motion.div
-          animate={{
-            scale: [0.8, 1.2, 1.5],
-            opacity: [0.4, 0.1, 0],
-            rotate: [0, 45, 90]
-          }}
-          transition={{
-            duration: 3,
-            repeat: Infinity,
-            ease: "easeInOut"
-          }}
-          className="w-[150px] h-[150px] rounded-[40%] bg-blue-600 blur-[40px]"
-        />
-        <motion.div
-          animate={{
-            scale: [1, 1.5, 2],
-            opacity: [0.4, 0.1, 0],
-            rotate: [90, 45, 0]
-          }}
-          transition={{
-            duration: 4,
-            repeat: Infinity,
-            ease: "easeInOut",
-            delay: 0.5
-          }}
-          className="absolute w-[120px] h-[120px] rounded-[35%] bg-purple-600 blur-[30px]"
-        />
-      </div>
+    <motion.div
+      role="status"
+      aria-label="Loading portfolio"
+      exit={{ opacity: 0, transition: { duration: 0.6, ease: 'easeInOut' } }}
+      className="fixed inset-0 z-[100] flex items-center justify-center overflow-hidden"
+      style={{ background: 'linear-gradient(160deg, #060d1b 0%, #040c1a 40%, #030612 100%)' }}
+    >
+      {/* Ambient glow behind the ring */}
+      <div className="absolute w-[55vmin] h-[55vmin] rounded-full bg-blue-600/10 blur-[80px]" />
 
-      {/* Main Content with Distortion Filter */}
-      <div className="relative z-10 flex flex-col items-center justify-center">
-        <motion.div
-          initial={{ opacity: 0, filter: 'url(#liquid-filter) blur(8px)' }}
-          animate={{
-            opacity: 1,
-            filter: 'url(#liquid-filter) blur(0px)',
-            transition: { duration: 1.2, ease: "easeOut" }
-          }}
-          exit={{ opacity: 0, scale: 0.9, filter: 'blur(10px)' }}
-          className="relative px-8 py-4 overflow-hidden"
-        >
-          {/* Diagonal Overlay */}
-          <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/5 to-transparent opacity-30 -rotate-12 scale-150 pointer-events-none" />
-
-          <h1 className="text-6xl md:text-7xl font-bold text-transparent bg-clip-text bg-gradient-to-b from-white to-slate-400 tracking-tighter relative z-10">
-            DL
-          </h1>
-
-          {/* Diagonal Line Cut */}
+      {/* Semi-distorted ripples — irregular border radius + slight rotation
+          reads as liquid; diagonal gradient carries the accent. */}
+      {!reduce &&
+        Array.from({ length: RIPPLE_COUNT }, (_, i) => (
           <motion.div
-            initial={{ scaleX: 0, opacity: 0 }}
-            animate={{ scaleX: 1, opacity: 1 }}
-            transition={{ duration: 0.6, delay: 0.3, ease: "circOut" }}
-            className="absolute top-1/2 left-0 right-0 h-[1px] bg-blue-500/50 origin-left -rotate-12 mix-blend-overlay"
+            key={i}
+            initial={{ scale: 0.5, opacity: 0 }}
+            animate={{
+              scale: [0.5, 1.7],
+              opacity: [0, 0.35, 0],
+              rotate: i % 2 ? [0, -50] : [0, 50],
+            }}
+            transition={{ duration: 2.8, repeat: Infinity, delay: i * 0.9, ease: 'easeOut' }}
+            className="absolute w-44 h-44 border"
+            style={{
+              borderRadius: '47% 53% 50% 50% / 51% 47% 53% 49%',
+              borderColor: 'rgba(96, 165, 250, 0.35)',
+              background: 'linear-gradient(135deg, rgba(59,130,246,0.12), transparent 60%)',
+              filter: 'blur(1px)',
+            }}
           />
-        </motion.div>
+        ))}
 
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.8, duration: 0.5 }}
-          className="mt-2 text-blue-200/40 font-mono text-xs tracking-[0.3em]"
-        >
-          INITIALIZING
-        </motion.div>
-      </div>
-    </div>
+      {/* The liquid ring — conic gradient starting on the diagonal (45°),
+          hollowed out with a radial mask, spinning steadily. */}
+      <motion.div
+        animate={reduce ? undefined : { rotate: 360 }}
+        transition={{ duration: 2.2, repeat: Infinity, ease: 'linear' }}
+        className="relative w-24 h-24 rounded-full"
+        style={{
+          background:
+            'conic-gradient(from 45deg, rgba(59,130,246,0.95), rgba(59,130,246,0.08) 45%, transparent 70%, rgba(147,197,253,0.6))',
+          WebkitMask: 'radial-gradient(farthest-side, transparent calc(100% - 8px), #000 calc(100% - 7px))',
+          mask: 'radial-gradient(farthest-side, transparent calc(100% - 8px), #000 calc(100% - 7px))',
+        }}
+      />
+
+      {/* Inner glass lens.
+          No backdrop-filter: the only thing behind it is this component's own
+          flat gradient, so the blur had nothing to sample and cost a full
+          offscreen pass for no visible difference. Worse, the preloader's
+          wrapper fades its opacity on exit, which made it a backdrop root — so
+          on the way out the lens sampled a transparent surface and could flash.
+          The specular border and inset highlights are what read as glass here. */}
+      <div
+        className="absolute w-16 h-16 rounded-full"
+        style={{
+          background: 'linear-gradient(135deg, rgba(255,255,255,0.14), rgba(255,255,255,0.03))',
+          border: '1px solid rgba(255,255,255,0.15)',
+          boxShadow: 'inset 0 1px 1px rgba(255,255,255,0.25), inset 0 0 12px rgba(255,255,255,0.06)',
+        }}
+      />
+
+      <motion.span
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 0.5, duration: 0.6 }}
+        className="absolute translate-y-24 text-blue-200/40 font-mono text-[10px] tracking-[0.35em] select-none"
+      >
+        LOADING
+      </motion.span>
+    </motion.div>
   );
 };
 

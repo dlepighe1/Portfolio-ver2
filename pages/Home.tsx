@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { Download } from 'lucide-react';
 import { HERO_ROLES } from '../constants';
 import FadeInSection from '../components/FadeInSection';
+import SplineHero from '../components/SplineHero';
 import { useTypewriter } from '../hooks/useTypewriter';
 
 const Home: React.FC = () => {
@@ -67,12 +68,12 @@ const Home: React.FC = () => {
           </div>
 
           <div className="flex flex-wrap items-center gap-4 pt-4 justify-center lg:justify-start">
-            <a 
-              href="#contact" 
+            <Link
+              to="/contact"
               className="px-8 py-4 bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 text-white rounded-full text-sm font-semibold transition-all duration-300 hover:shadow-[0_0_25px_rgba(37,99,235,0.4)] flex items-center gap-2 group hover:-translate-y-0.5"
             >
               <span>Hire me</span>
-            </a>
+            </Link>
 
             <Link 
               to="/projects"
@@ -90,14 +91,10 @@ const Home: React.FC = () => {
           transition={{ duration: 0.6, delay: 0.1 }}
           className="relative w-full flex items-center justify-center order-1 lg:order-2 lg:col-span-6 h-[440px] md:h-[560px] lg:h-[640px]"
         >
-        {/* Main 3D Object — borderless, given extra room so the model never feels cropped */}
+        {/* Main 3D Object — borderless, given extra room so the model never feels cropped.
+            Lazy: the Spline runtime loads on idle, desktop-only; others get a poster. */}
           <div className="relative z-10 w-full h-full mx-auto overflow-visible">
-             {/* Borderless, transparent canvas so the model floats directly on the page background */}
-             <spline-viewer
-               loading-anim-type="none"
-               url="https://prod.spline.design/SdkUBXEW2mbQJYn1/scene.splinecode"
-               style={{ width: '115%', height: '115%', pointerEvents: 'auto', display: 'block', position: 'relative', left: '-7.5%', top: '-7.5%', zIndex: 1, background: 'transparent' }}
-             ></spline-viewer>
+             <SplineHero />
           </div>
 
         </motion.div>

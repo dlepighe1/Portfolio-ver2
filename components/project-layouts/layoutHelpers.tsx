@@ -1,5 +1,4 @@
 import React from 'react';
-import { motion } from 'framer-motion';
 import {
   BarChart2, Workflow, Sparkles, BookOpen, Layers, Code,
   Gamepad2, Cpu
@@ -7,21 +6,21 @@ import {
 import { SKILLS } from '../../constants';
 import type { Metric } from '../../types';
 import { MetricCounter } from '../MetricCounter';
+import { useReveal } from '../../hooks/useReveal';
 
 // ── Shared animation wrapper ──────────────────────────────────────────────────
-export const FadeInSection: React.FC<{ children: React.ReactNode; delay?: number }> = ({ children, delay = 0 }) => (
-  <motion.div
-    initial={{ opacity: 0, y: 20 }}
-    whileInView={{ opacity: 1, y: 0 }}
-    viewport={{ once: true, margin: '-10% 0px -10% 0px' }}
-    transition={{
-      opacity: { duration: 0.15, ease: 'easeOut', delay: delay * 0.15 },
-      y: { duration: 0.5, ease: [0.25, 0.1, 0.25, 1], delay },
-    }}
-  >
-    {children}
-  </motion.div>
-);
+// Uses `.reveal-lift` (travel, no fade) rather than a framer-motion opacity
+// animation. Everything this wraps is a glass panel, and fading the wrapper
+// makes it the backdrop root for the panels inside it — which is what caused
+// them to sample a transparent surface and render as flat grey rectangles.
+export const FadeInSection: React.FC<{ children: React.ReactNode; delay?: number }> = ({ children, delay = 0 }) => {
+  const ref = useReveal<HTMLDivElement>({ delay: Math.round(delay * 1000) });
+  return (
+    <div ref={ref} className="reveal-lift">
+      {children}
+    </div>
+  );
+};
 
 // ── Presence helpers ──────────────────────────────────────────────────────────
 // Use these to render a section/field only when Sanity actually returned data,
@@ -50,19 +49,34 @@ export const zoomableProps = (onActivate: () => void, label: string) => ({
 
 // ── Shared metric grid (Impact / Results / etc.) ──────────────────────────────
 // Renders nothing when there are no metrics, so it is safe to drop into any layout.
-export const MetricGrid: React.FC<{ title: string; metrics?: Metric[] }> = ({ title, metrics }) => {
+// Pass `id` when the default slug would collide with another section anchor
+// on the same page.
+export const MetricGrid: React.FC<{ title: string; metrics?: Metric[]; id?: string }> = ({ title, metrics, id }) => {
   if (!metrics || metrics.length === 0) return null;
+  const anchor = id ?? title.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+  return <MetricGridInner anchor={anchor} title={title} metrics={metrics} />;
+};
+
+// Split out so the reveal ref can sit on the glass panel itself rather than on a
+// wrapper around it — an element's own opacity is applied after its
+// backdrop-filter samples the page, so it fades correctly; an ancestor's does not.
+const MetricGridInner: React.FC<{ anchor: string; title: string; metrics: Metric[] }> = ({
+  anchor,
+  title,
+  metrics,
+}) => {
+  const ref = useReveal<HTMLDivElement>();
   return (
-    <FadeInSection>
-      <div className="glass-panel p-6 md:p-8 rounded-3xl space-y-6">
-        <h3 className="text-xl font-bold text-slate-900 dark:text-white">{title}</h3>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+    <section id={anchor} className="scroll-mt-28">
+      <div ref={ref} className="reveal glass-panel p-fl-lg md:p-fl-xl rounded-fl-2xl space-y-fl-md">
+        <h3 className="text-fl-1 font-bold text-slate-900 dark:text-white">{title}</h3>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-fl-sm">
           {metrics.map((metric, idx) => (
             <MetricCounter key={idx} metric={metric} />
           ))}
         </div>
       </div>
-    </FadeInSection>
+    </section>
   );
 };
 
