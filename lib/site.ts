@@ -19,7 +19,6 @@ export const SITE = {
   socials: {
     github: clean(env.VITE_GITHUB_URL) || 'https://github.com/dlepighe1',
     linkedin: clean(env.VITE_LINKEDIN_URL) || '#',
-    twitter: clean(env.VITE_TWITTER_URL) || '#',
   },
 } as const;
 

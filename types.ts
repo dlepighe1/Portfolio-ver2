@@ -39,6 +39,8 @@ export interface Credential {
   issuer: string;
   date: string;
   type: 'Education' | 'Certificate';
+  /** The degree in progress: its card is lit. */
+  current?: boolean;
   icon?: LucideIcon;
   imageUrl?: string;
   url?: string;

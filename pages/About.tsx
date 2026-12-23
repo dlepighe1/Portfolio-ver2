@@ -15,6 +15,10 @@ const CodeTextIcon = ({ className }: { className?: string }) => (
   </span>
 );
 
+// The Luminous fill from the project pages. It fades out on hover to show the flat blue underneath.
+const LUMINOUS_ICON =
+  "relative isolate bg-blue-700 text-white before:content-[''] before:absolute before:inset-0 before:-z-10 before:rounded-[inherit] before:bg-[radial-gradient(circle_at_50%_120%,#38a5ff,#1d4ed8_72%)] before:transition-opacity before:duration-300 group-hover:before:opacity-0";
+
 const CATEGORY_ICONS: Record<string, React.ComponentType<any>> = {
   'Languages': CodeTextIcon,
   'Frontend': Layers,
@@ -45,7 +49,7 @@ const SectionWrapper: React.FC<{ id: SectionId; children: React.ReactNode; title
 const CredentialCard: React.FC<{ credential: Credential }> = ({ credential }) => {
   const [logoFailed, setLogoFailed] = useState(false);
   return (
-    <div className="glass-card p-4 rounded-xl border border-white/5 transition-all duration-300 group flex items-center gap-4">
+    <div className={`glass-card p-4 rounded-xl border border-white/5 transition-all duration-300 group flex items-center gap-4 ${credential.current ? 'card-current' : ''}`}>
       <div className="w-12 h-12 md:w-14 md:h-14 rounded-lg glass-card border border-transparent flex items-center justify-center shrink-0 group-hover:scale-105 transition-all duration-500 shadow-lg overflow-hidden relative">
         {credential.imageUrl && !logoFailed ? (
           <img
@@ -66,7 +70,7 @@ const CredentialCard: React.FC<{ credential: Credential }> = ({ credential }) =>
 
       <div className="flex-grow flex flex-col justify-center min-h-[48px] md:min-h-[56px]">
         <div className="flex justify-between items-baseline gap-2">
-          <h4 className="font-bold text-slate-900 dark:text-white text-[13px] md:text-sm leading-snug group-hover:text-blue-400 transition-colors tracking-tight line-clamp-1">
+          <h4 className="font-bold text-slate-900 dark:text-white text-[13px] md:text-sm leading-snug group-hover:text-blue-400 transition-colors tracking-tight sm:line-clamp-1">
             {credential.title}
           </h4>
           <span className="text-[10px] md:text-[11px] font-mono text-slate-500 group-hover:text-slate-700 dark:group-hover:text-slate-300 transition-colors shrink-0">
@@ -195,7 +199,6 @@ const About: React.FC = () => {
   const [activeSection, setActiveSection] = useState<SectionId>('story');
   const [hoveredSection, setHoveredSection] = useState<SectionId | null>(null);
   const [isStoryExpanded, setIsStoryExpanded] = useState(false);
-  const storyCardRef = useRef<HTMLDivElement>(null);
 
   const { scrollContainerRef } = useScrollContext();
   const isScrollingRef = useRef(false);
@@ -248,16 +251,6 @@ const About: React.FC = () => {
     { id: 'experience', label: 'Experience' },
     { id: 'tech-stack', label: 'Tech Stack' },
   ];
-
-  const handleToggleStory = () => {
-    if (isStoryExpanded) {
-      setIsStoryExpanded(false);
-      // Bring focus back to the top of the card when collapsing
-      storyCardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    } else {
-      setIsStoryExpanded(true);
-    }
-  };
 
   const groupedSkills = SKILLS.reduce((acc, skill) => {
     (acc[skill.category] ??= []).push(skill);
@@ -369,43 +362,41 @@ const About: React.FC = () => {
           <SectionWrapper id="story" title="My Story">
             <div className="glass-card p-6 md:p-8 rounded-2xl border border-white/10 transition-all duration-500 relative overflow-hidden group">
 
-              <motion.div
-                animate={{ height: isStoryExpanded ? '450px' : '280px' }}
-                transition={{ type: "spring", stiffness: 70, damping: 20 }}
-                className="overflow-y-auto custom-scrollbar pr-2 md:pr-4"
-              >
-                <div className="space-y-6 text-sm md:text-lg text-slate-700 dark:text-slate-300 leading-relaxed font-light relative z-10 group-hover:text-slate-900 dark:group-hover:text-slate-100 transition-colors">
-                  <p>
-                    I like work that is part <strong className="text-slate-900 dark:text-white font-medium">design</strong> and part <strong className="text-slate-900 dark:text-white font-medium">logic</strong>. As a child I enjoyed exploring how things worked and asking how instructions turned into actions. Computer classes felt less like school and more like discovery.
-                  </p>
+              <div className="space-y-6 text-sm md:text-lg text-slate-700 dark:text-slate-300 leading-relaxed font-light relative z-10 group-hover:text-slate-900 dark:group-hover:text-slate-100 transition-colors">
+                <p>
+                  I like work that is part <strong className="text-slate-900 dark:text-white font-medium">design</strong> and part <strong className="text-slate-900 dark:text-white font-medium">logic</strong>. As a child I enjoyed exploring how things worked and asking how instructions turned into actions. Computer classes felt less like school and more like discovery.
+                </p>
 
-                  <AnimatePresence initial={false}>
-                    {isStoryExpanded && (
-                      <motion.div
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: 10, transition: { duration: 0.2 } }}
-                        transition={{ duration: 0.5, ease: "easeOut" }}
-                        className="space-y-6"
-                      >
-                        <p>
-                          I started with <strong className="text-slate-900 dark:text-white font-medium">Scratch</strong> and <strong className="text-slate-900 dark:text-white font-medium">Sketchware</strong>, where visual blocks taught me structure, control flow and event handling. <strong className="text-slate-900 dark:text-white font-medium">Python</strong> is the language I really learned to code in: writing logic from scratch, solving problems step by step and turning ideas into working programs.
-                        </p>
+                <p>
+                  I started with <strong className="text-slate-900 dark:text-white font-medium">Scratch</strong> and <strong className="text-slate-900 dark:text-white font-medium">Sketchware</strong>, where visual blocks taught me structure, control flow and event handling. <strong className="text-slate-900 dark:text-white font-medium">Python</strong> is the language I really learned to code in: writing logic from scratch, solving problems step by step and turning ideas into working programs.
+                </p>
+
+                {/* The gap above sits inside, so it opens and closes with the text */}
+                <AnimatePresence initial={false}>
+                  {isStoryExpanded && (
+                    <motion.div
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: 'auto' }}
+                      exit={{ opacity: 0, height: 0 }}
+                      transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+                      className="!mt-0 overflow-hidden"
+                    >
+                      <div className="pt-6 space-y-6">
                         <p>
                           <strong className="text-slate-900 dark:text-white font-medium">C</strong> and <strong className="text-slate-900 dark:text-white font-medium">C++</strong> came later. Memory management, pointers and data structures showed me how closely software decisions affect hardware, and that still shapes how I think about performance and trade-offs in any language.
                         </p>
                         <p>
                           Software engineering became the base of my work. From there I moved into data science, using <strong className="text-slate-900 dark:text-white font-medium">PyTorch</strong>, <strong className="text-slate-900 dark:text-white font-medium">TensorFlow</strong> and <strong className="text-slate-900 dark:text-white font-medium">OpenCV</strong> to train and evaluate models for prediction, classification and computer vision. More recently I have built AI agents and automated workflows with n8n. I also learned UI/UX design, so that what I build is accessible and easy to use.
                         </p>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
 
-                  <p>
-                    Today I work across <strong className="text-slate-900 dark:text-white font-medium">software engineering</strong>, <strong className="text-slate-900 dark:text-white font-medium">data science</strong>, <strong className="text-slate-900 dark:text-white font-medium">AI automation</strong> and <strong className="text-slate-900 dark:text-white font-medium">UI/UX design</strong>. I build systems from the database to the interface, writing code by hand where depth and control matter and using AI-assisted tools to explore ideas faster.
-                  </p>
-                </div>
-              </motion.div>
+                <p>
+                  Today I work across <strong className="text-slate-900 dark:text-white font-medium">software engineering</strong>, <strong className="text-slate-900 dark:text-white font-medium">data science</strong>, <strong className="text-slate-900 dark:text-white font-medium">AI automation</strong> and <strong className="text-slate-900 dark:text-white font-medium">UI/UX design</strong>. I build systems from the database to the interface, writing code by hand where depth and control matter and using AI-assisted tools to explore ideas faster.
+                </p>
+              </div>
 
               <div className="pt-8 relative z-10 flex flex-col md:flex-row md:items-center md:justify-between lg:grid lg:grid-cols-3 gap-6">
 
@@ -432,7 +423,7 @@ const About: React.FC = () => {
 
                 <div className="flex justify-center md:justify-end md:ml-4 lg:ml-0">
                   <button
-                    onClick={handleToggleStory}
+                    onClick={() => setIsStoryExpanded(open => !open)}
                     className="inline-flex items-center justify-center gap-2 p-3 md:px-4 lg:px-6 py-3 glass-pill text-slate-900 dark:text-white border-transparent text-xs font-semibold transition-all group hover:scale-105"
                     aria-expanded={isStoryExpanded}
                     aria-label={isStoryExpanded ? 'Collapse my story' : 'Expand my story'}
@@ -456,7 +447,7 @@ const About: React.FC = () => {
               {AT_A_GLANCE.map((item) => (
                 <div key={item.label} className="flex flex-col gap-1 min-w-0">
                   <span className="text-[10px] md:text-[11px] font-mono tracking-widest uppercase text-slate-500">{item.label}</span>
-                  <span className={`text-sm md:text-base font-medium ${item.label === 'Status' ? 'text-emerald-500 dark:text-emerald-400' : 'text-slate-900 dark:text-white'}`}>{item.value}</span>
+                  <span className={`text-sm md:text-base font-medium ${item.label === 'Status' || item.label === 'Education' ? 'text-emerald-500 dark:text-emerald-400' : 'text-slate-900 dark:text-white'}`}>{item.value}</span>
                 </div>
               ))}
             </div>
@@ -466,7 +457,7 @@ const About: React.FC = () => {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               {SERVICE_AREAS.map((area, idx) => (
                 <div key={idx} className="glass-card p-8 rounded-2xl border border-white/10 transition-all group duration-300 flex flex-col items-center text-center">
-                  <div className="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-slate-800 text-blue-500 dark:text-blue-400 flex items-center justify-center mb-6 group-hover:bg-blue-600 group-hover:text-white transition-all duration-300 shadow-lg">
+                  <div className={`w-14 h-14 rounded-2xl ${LUMINOUS_ICON} flex items-center justify-center mb-6 group-hover:bg-blue-600 transition-all duration-300 shadow-lg`}>
                     <area.icon size={28} />
                   </div>
                   <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-3 group-hover:text-blue-600 dark:group-hover:text-blue-300 transition-colors">{area.title}</h3>
@@ -480,7 +471,7 @@ const About: React.FC = () => {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               {PRINCIPLES.map((item, i) => (
                 <div key={item.title} className="glass-card p-6 rounded-2xl border border-white/10 flex items-start gap-5 transition-all duration-300 group">
-                  <div className="w-14 h-14 rounded-xl bg-slate-100 dark:bg-slate-800 text-blue-500 dark:text-blue-400 border border-gray-200 dark:border-white/10 flex items-center justify-center shrink-0 group-hover:scale-110 group-hover:bg-blue-600 group-hover:text-white transition-all duration-300 shadow-inner font-mono text-lg font-bold tabular-nums">
+                  <div className={`w-14 h-14 rounded-xl ${LUMINOUS_ICON} flex items-center justify-center shrink-0 group-hover:scale-110 group-hover:bg-blue-600 transition-all duration-300 font-mono text-lg font-bold tabular-nums`}>
                     {String(i + 1).padStart(2, '0')}
                   </div>
                   <div>
@@ -496,7 +487,7 @@ const About: React.FC = () => {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
               {HOBBIES.map((hobby) => (
                 <div key={hobby.name} className="glass-card p-6 rounded-2xl border border-white/10 flex items-center gap-5 transition-all duration-300 group">
-                  <div className="w-14 h-14 rounded-xl bg-slate-100 dark:bg-slate-800 text-blue-500 dark:text-blue-400 border border-gray-200 dark:border-white/10 flex items-center justify-center shrink-0 group-hover:scale-110 group-hover:bg-blue-600 group-hover:text-white transition-all duration-300 shadow-inner">
+                  <div className={`w-14 h-14 rounded-xl ${LUMINOUS_ICON} flex items-center justify-center shrink-0 group-hover:scale-110 group-hover:bg-blue-600 transition-all duration-300`}>
                     {typeof hobby.icon === 'string' ? hobby.icon : <hobby.icon size={24} />}
                   </div>
                   <div>

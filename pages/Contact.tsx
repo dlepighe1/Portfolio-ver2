@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { RevealWords, Rise } from '../components/Reveal';
 import { afterHeadline, ease, motion as mt } from '../lib/motion';
-import { CheckCircle, Mail, MapPin, Clock, Github, Linkedin, Twitter, Send } from 'lucide-react';
+import { CheckCircle, Mail, MapPin, Clock, Github, Linkedin, Send } from 'lucide-react';
 import { SITE, externalLink } from '../lib/site';
 
 const Contact: React.FC = () => {
@@ -233,9 +233,6 @@ const Contact: React.FC = () => {
                     </a>
                     <a {...externalLink(SITE.socials.linkedin)} className="glass-card w-12 h-12 rounded-2xl flex items-center justify-center text-slate-500 dark:text-slate-400 hover:bg-[#0077b5] dark:hover:bg-[#0077b5] hover:text-white dark:hover:text-white border-transparent transition-all duration-300 hover:-translate-y-1 shadow-sm" aria-label="LinkedIn">
                       <Linkedin size={22} />
-                    </a>
-                    <a {...externalLink(SITE.socials.twitter)} className="glass-card w-12 h-12 rounded-2xl flex items-center justify-center text-slate-500 dark:text-slate-400 hover:bg-[#1DA1F2] dark:hover:bg-[#1DA1F2] hover:text-white dark:hover:text-white border-transparent transition-all duration-300 hover:-translate-y-1 shadow-sm" aria-label="Twitter">
-                      <Twitter size={22} /> 
                     </a>
                  </div>
               </Rise>

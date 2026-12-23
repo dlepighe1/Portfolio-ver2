@@ -33,9 +33,31 @@ export const EXPERIENCE: ExperienceItem[] = [
       'Compare model versions by ranking their responses and writing reference answers.'
     ]
   },
+  {
+    id: '2',
+    role: 'Data Labeling Specialist (contract)',
+    company: 'Workada',
+    date: 'Sep to Nov 2026',
+    stack: ['Data labeling', 'Generative video and images', 'LLM evaluation'],
+    description: [
+      'Compared AI-generated videos and images with a reference in video-to-video, image-to-video and image-to-image tasks.',
+      'Rated outputs across more than 60 tasks on instruction following, visual quality and audio quality.',
+      'Tested websites and games built by language models against their prompts, and read the generated code behind each result.'
+    ]
+  },
 ];
 
 export const CREDENTIALS: Credential[] = [
+  { 
+    id: '6', 
+    title: 'Master of Computer Science', 
+    issuer: 'University of Illinois Urbana-Champaign', 
+    date: 'Starts Spring 2027', 
+    current: true,
+    type: 'Education',
+    icon: GraduationCap,
+    imageUrl: 'https://brand.illinois.edu/wp-content/uploads/2024/02/Block-I-orange-blue-background.png'
+  },
   { 
     id: '1', 
     title: 'Bachelor of Science in Computer Science', 
@@ -127,7 +149,7 @@ export const AT_A_GLANCE = [
   { label: 'Based in', value: 'United States' },
   { label: 'Focus', value: 'Software engineering' },
   { label: 'Also', value: 'Data, AI, UI/UX' },
-  { label: 'Education', value: 'B.S. Computer Science, UIUC 2024' },
+  { label: 'Education', value: 'M.C.S., UIUC 2027' },
   { label: 'Languages', value: 'French, English, Spanish' },
   { label: 'Status', value: 'Open to new opportunities' },
 ];

@@ -47,3 +47,21 @@
   backdrop-filter: url(#ldrop-lens) blur(2px) saturate(var(--glass-saturate));
 }
 :root.ldrop-dragging, :root.ldrop-dragging * { cursor: grabbing !important; user-select: none !important; }
+
+/* ---------- The degree in progress (About): lit blue from below, turning green on hover ---------- */
+.card-current { --lit: 59, 150, 255; position: relative; isolation: isolate; }
+.glass-card.card-current { border-bottom-color: rgb(var(--lit)); }
+.card-current::before, .card-current::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(110% 95% at 50% 122%, rgba(var(--lit), .72), rgba(var(--lit), .26) 48%, transparent 76%);
+  box-shadow: 0 24px 46px -24px rgba(var(--lit), .85);
+  transition: opacity .5s ease;
+}
+.card-current::after { --lit: 34, 200, 120; }
+.card-current:hover::before { opacity: 0; }
+.card-current::after { opacity: 0; }
+.card-current:hover::after { opacity: 1; }
+.glass-card.card-current:hover {
+  border-color: rgba(34, 200, 120, .4); border-bottom-color: rgb(34, 200, 120);
+  box-shadow: var(--glass-shadow), inset 0 1px 2px 0 var(--glass-shine), 0 0 0 1px rgba(34, 200, 120, .25);
+}

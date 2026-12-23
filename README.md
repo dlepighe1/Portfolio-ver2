@@ -20,7 +20,7 @@ All `VITE_*` values end up in the public bundle, so none of them may be secret. 
 | `VITE_CONTACT_EMAIL` | Email shown on Contact, and the fallback if the form fails |
 | `VITE_WEB3FORMS_KEY` | Contact form delivery ([web3forms.com](https://web3forms.com)) |
 | `VITE_RESUME_URL` | Download CV/Resume buttons (default `/resume.pdf` in `public/`) |
-| `VITE_GITHUB_URL`, `VITE_LINKEDIN_URL`, `VITE_TWITTER_URL` | Social links |
+| `VITE_GITHUB_URL`, `VITE_LINKEDIN_URL` | Social links |
 
 ## Build and deploy
 
