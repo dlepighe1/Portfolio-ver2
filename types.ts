@@ -1,111 +1,59 @@
+import type { ReactNode } from 'react';
 import { LucideIcon } from 'lucide-react';
 import { IconType } from 'react-icons';
 
 export type ProjectCategory = 'Software' | 'Data Science' | 'UI/UX Design' | 'AI Innovations';
 
-export interface Metric {
-  label: string;
-  value?: number;
-  unit?: string;
-  textValue?: string;
-  description?: string; // Descriptive fallback shown (with the label) when there is no value/unit/textValue
-}
-
 export interface Project {
   id: string;
-  slug?: string;
   title: string;
   description: string;
   image: string;
-  imageHotspot?: { x: number; y: number };
   gallery?: string[]; // Array of image URLs for detailed view
   tags: string[];
-  category: ProjectCategory; // Primary category
-  categories?: ProjectCategory[]; // Optional categories for flexible filtering
+  category: ProjectCategory;
   status: 'completed' | 'in-progress';
+  featured?: boolean;
   githubUrl?: string;
   demoUrl?: string;
-  figmaUrl?: string;
-  videoUrl?: string;
-  reportUrl?: string;
-  timeline?: string;
-  role?: string;
-  views?: number;
-
+  
   // Detailed View Fields
   caseStudyUrl?: string; // Used to trigger detail view logic
   longDescription?: string;
   challenges?: string[];
   solutions?: string[];
   research?: string[];
-  impact?: Metric[];
-  result?: Metric[];
+  impact?: string[];
+  result?: string[];
+  whatILearned?: string[];
+  whatsNext?: string[];
   articleUrl?: string;
 
-  // AI/ML Case Study Fields
-  projectType: 'ai_ml_case_study' | 'software_app' | 'ui_ux_design' | 'automation_system';
-  problem?: string;
-  goal?: string;
-  outcome?: string;
-  datasetSize?: string;
-  datasetClasses?: string;
-  datasetSource?: string;
-  datasetPreprocessing?: string;
-  modelUsed?: string;
-  modelApproach?: string;
-  modelTraining?: string;
-  modelEvaluation?: string;
-  pipelineSteps?: string[];
-  resultsMetrics?: Metric[];
-  confusionMatrix?: string;
-  trainingCurve?: string;
-  resultImages?: { title?: string; image: string; caption?: string }[];
-  challengesSolutions?: { challenge: string; solution: string }[];
-  // Accepts plain strings (Sanity schema) or {title, description} objects (legacy fallback data).
-  keyInsights?: (string | { title: string; description: string })[];
-  whatILearned?: string;
-  nextSteps?: string[];
+  // Software Fields
+  frontendStack?: string[];
+  backendStack?: string[];
+  databaseStack?: string[];
+  cloudOrHosting?: string[];
+  keyFeatures?: string[];
 
-  // Software / App Fields
-  overviewText?: string;
-  keyFeatures?: { title: string; description: string; icon?: string }[];
-  userFlowSteps?: string[];
-  architectureDiagram?: string;
-  architectureDiagrams?: string[];
-  architectureText?: string;
-  engineeringChallenges?: { issue: string; impact: string; solution: string }[];
-  performanceOptimizations?: string[];
-  visualShowcase?: string[];
-  nextVersion?: string[];
+  // Data Science Fields
+  datasetSources?: string[];
+  methods?: string[];
+  models?: string[];
+  metrics?: string[];
+  findings?: string[];
 
-  // UI/UX Figma Design Fields
-  designBrief?: string;
-  targetUsers?: string;
-  researchInspiration?: string[];
-  designProcessSteps?: string[];
-  designSystem?: {
-    colors?: { name: string; hex: string }[];
-    typography?: string[];
-    componentsList?: string[];
-    icons?: string[];
-  };
-  selectedScreens?: { screenName: string; screenImage: string }[];
-  uxDecisions?: string[];
-  iterations?: {
-    title: string;
-    beforeImage: string;
-    afterImage: string;
-    explanation: string;
-  }[];
+  // UI/UX Design Fields
+  tools?: string[];
+  researchMethods?: string[];
+  userFlows?: string[];
+  prototypeUrl?: string;
 
-  // Automation System Fields
-  keyBenefits?: string[];
-  workflowSteps?: string[];
-  nextImprovements?: string[];
-
-  // Extras (optional, any layout)
-  highlightMetrics?: Metric[];
-  keyInsightsShared?: string[];
+  // AI Fields
+  aiModelOrProvider?: string;
+  agentCapabilities?: string[];
+  integrations?: string[];
+  evaluationNotes?: string[];
 }
 
 export interface ExperienceItem {
@@ -113,6 +61,7 @@ export interface ExperienceItem {
   role: string;
   company: string;
   date: string;
+  stack?: string[];
   description: string[];
 }
 
@@ -133,23 +82,15 @@ export interface Credential {
   url?: string;
 }
 
-export type SectionId = 'story' | 'hobbies' | 'services' | 'education' | 'experience' | 'tech-stack';
+export type SectionId = 'story' | 'hobbies' | 'services' | 'approach' | 'education' | 'experience' | 'tech-stack';
 
 export interface FadeInSectionProps {
-  children: React.ReactNode;
-  className?: string;
-  delay?: number;
+    children: ReactNode;
+    className?: string;
+    delay?: number;
 }
 
 export interface CodeToken {
-  type: 'keyword' | 'string' | 'comment' | 'number' | 'default' | 'punctuation';
-  value: string;
-}
-
-declare global {
-  namespace JSX {
-    interface IntrinsicElements {
-      'spline-viewer': React.DetailedHTMLProps<React.HTMLAttributes<HTMLElement> & { url?: string; 'loading-anim-type'?: string }, HTMLElement>;
-    }
-  }
+    type: 'keyword' | 'string' | 'comment' | 'number' | 'default' | 'punctuation';
+    value: string;
 }

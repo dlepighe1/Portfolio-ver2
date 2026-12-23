@@ -1,34 +1,394 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en" class="dark" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
+    <meta name="color-scheme" content="dark light" />
+    <script>
+      /* Set the theme before first paint (no flash). Saved choice > system setting. */
+      (function () {
+        var t = null;
+        try { t = localStorage.getItem('theme'); } catch (e) {}
+        if (t !== 'dark' && t !== 'light') {
+          t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        }
+        var root = document.documentElement;
+        root.dataset.theme = t;
+        root.classList.toggle('dark', t === 'dark'); /* Tailwind dark: variants */
+      })();
+    </script>
+    
     <!-- SEO & Metadata -->
-    <title>DL | Creative Technologist</title>
-    <meta name="description" content="The professional portfolio of David Lepighe, an interdisciplinary creative technologist specializing in Software Engineering, Data Science, UI/UX Design, and AI Automation." />
-    <meta name="keywords" content="Software Engineer, Data Scientist, UI/UX Designer, AI Specialist, Creative Technologist, React, Portfolio" />
+    <title>David Lepighe | Software Engineer</title>
+    <meta name="description" content="Portfolio of David Lepighe, a software engineer who builds full-stack web applications and also works on data, interface design and automation." />
     <meta name="author" content="David Lepighe" />
-
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://davidlepighe.com/" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#02050f" />
+    
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="David Lepighe" />
     <meta property="og:url" content="https://davidlepighe.com/" />
-    <meta property="og:title" content="DL | Creative Technologist" />
-    <meta property="og:description" content="Interdisciplinary creative professional specializing in building innovative solutions through software engineering, data science, and AI." />
-    <meta property="og:image" content="https://images.unsplash.com/photo-1642425149856-639db54589a5?q=80&w=1200&auto=format&fit=crop" />
+    <meta property="og:title" content="David Lepighe | Software Engineer" />
+    <meta property="og:description" content="Portfolio of David Lepighe, a software engineer who builds full-stack web applications and also works on data, interface design and automation." />
+    <meta property="og:image" content="https://davidlepighe.com/og.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="David Lepighe, Software Engineer" />
 
     <!-- Twitter -->
-    <meta property="twitter:card" content="summary_large_image" />
-    <meta property="twitter:url" content="https://davidlepighe.com/" />
-    <meta property="twitter:title" content="DL | Creative Technologist" />
-    <meta property="twitter:description" content="Interdisciplinary creative professional specializing in building innovative solutions through software engineering, data science, and AI." />
-    <meta property="twitter:image" content="https://images.unsplash.com/photo-1642425149856-639db54589a5?q=80&w=1200&auto=format&fit=crop" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:url" content="https://davidlepighe.com/" />
+    <meta name="twitter:title" content="David Lepighe | Software Engineer" />
+    <meta name="twitter:description" content="Portfolio of David Lepighe, a software engineer who builds full-stack web applications and also works on data, interface design and automation." />
+    <meta name="twitter:image" content="https://davidlepighe.com/og.jpg" />
 
-    <!-- Spline viewer runtime is lazy-loaded by components/SplineHero.tsx (desktop, on idle) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "David Lepighe",
+        "jobTitle": "Software Engineer",
+        "url": "https://davidlepighe.com/",
+        "sameAs": []
+      }
+    </script>
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  </head>
+    <style>
+      /* ---------- Theme tokens (light) ---------- */
+      :root, :root[data-theme="light"] {
+        --text: #0d2236;
+        --text-dim: rgba(13, 34, 54, 0.72);
+        --glass-bg: rgba(255, 255, 255, 0.38);
+        --glass-bg-hi: rgba(255, 255, 255, 0.58);
+        --glass-border: rgba(255, 255, 255, 0.75);
+        --glass-shine: rgba(255, 255, 255, 0.9);
+        --glass-shadow: 0 10px 40px rgba(40, 80, 120, 0.18);
+        --glass-inner-shade: rgba(0, 0, 0, 0.03);
+        --page-bg: #eef1f5; /* shown only before the video paints */
+        --grain-opacity: .07; --grain-blend: soft-light;
+        --scrim: linear-gradient(90deg, rgba(238, 240, 243, .6), rgba(238, 240, 243, 0) 60%);
+
+        --text-50: 210 15% 95%;
+        --text-100: 214 14% 90%;
+        --text-200: 214 14% 80%;
+        --text-300: 217 14% 70%;
+        --text-400: 216 14% 60%;
+        --text-500: 216 14% 50%;
+        --text-600: 216 14% 40%;
+        --text-700: 217 14% 30%;
+        --text-800: 214 14% 20%;
+        --text-900: 214 14% 10%;
+        --text-950: 225 15% 5%;
+        
+        --background-50: 231 76% 95%;
+        --background-100: 229 73% 90%;
+        --background-200: 229 73% 80%;
+        --background-300: 229 73% 70%;
+        --background-400: 229 73% 60%;
+        --background-500: 229 73% 50%;
+        --background-600: 229 73% 40%;
+        --background-700: 229 73% 30%;
+        --background-800: 229 73% 20%;
+        --background-900: 229 73% 10%;
+        --background-950: 227 76% 5%;
+        
+        --primary-50: 217 52% 95%;
+        --primary-100: 216 53% 90%;
+        --primary-200: 216 53% 80%;
+        --primary-300: 216 52% 70%;
+        --primary-400: 216 52% 60%;
+        --primary-500: 216 52% 50%;
+        --primary-600: 216 52% 40%;
+        --primary-700: 216 52% 30%;
+        --primary-800: 216 53% 20%;
+        --primary-900: 216 53% 10%;
+        --primary-950: 217 52% 5%;
+        
+        --secondary-50: 217 69% 95%;
+        --secondary-100: 216 73% 90%;
+        --secondary-200: 216 71% 80%;
+        --secondary-300: 216 71% 70%;
+        --secondary-400: 216 71% 60%;
+        --secondary-500: 216 71% 50%;
+        --secondary-600: 216 71% 40%;
+        --secondary-700: 216 71% 30%;
+        --secondary-800: 216 71% 20%;
+        --secondary-900: 216 73% 10%;
+        --secondary-950: 217 69% 5%;
+        
+        --accent-50: 217 92% 95%;
+        --accent-100: 216 92% 90%;
+        --accent-200: 216 90% 80%;
+        --accent-300: 216 91% 70%;
+        --accent-400: 216 91% 60%;
+        --accent-500: 216 91% 50%;
+        --accent-600: 216 91% 40%;
+        --accent-700: 216 91% 30%;
+        --accent-800: 216 90% 20%;
+        --accent-900: 216 92% 10%;
+        --accent-950: 217 92% 5%;
+      }
+
+      /* ---------- Theme tokens (dark) ---------- */
+      :root[data-theme="dark"] {
+        --text: #eaf2ff;
+        --text-dim: rgba(234, 242, 255, 0.72);
+        /* Navy tint rather than white: keeps #eaf2ff text above 4.5:1 even over the bright cyan glow (top-right of the video) */
+        --glass-bg: rgba(6, 14, 44, 0.5);
+        --glass-bg-hi: rgba(24, 40, 90, 0.5);
+        --glass-border: rgba(255, 255, 255, 0.18);
+        --glass-shine: rgba(255, 255, 255, 0.22);
+        --glass-shadow: 0 10px 40px rgba(0, 8, 40, 0.45);
+        --glass-inner-shade: rgba(0, 0, 0, 0.1);
+        --page-bg: #02050f;
+        --grain-opacity: .022; --grain-blend: normal; /* soft-light vanishes in near-black, so blend normally */
+        --scrim: linear-gradient(90deg, rgba(2, 8, 38, .55), rgba(2, 8, 38, 0) 60%);
+
+        --text-50: 225 15% 5%;
+        --text-100: 214 14% 10%;
+        --text-200: 214 14% 20%;
+        --text-300: 217 14% 30%;
+        --text-400: 216 14% 40%;
+        --text-500: 216 14% 50%;
+        --text-600: 216 14% 60%;
+        --text-700: 217 14% 70%;
+        --text-800: 214 14% 80%;
+        --text-900: 214 14% 90%;
+        --text-950: 210 15% 95%;
+        
+        --background-50: 231 76% 5%;
+        --background-100: 229 76% 10%;
+        --background-200: 230 75% 20%;
+        --background-300: 230 75% 30%;
+        --background-400: 230 75% 40%;
+        --background-500: 230 75% 50%;
+        --background-600: 230 75% 60%;
+        --background-700: 230 75% 70%;
+        --background-800: 230 75% 80%;
+        --background-900: 229 76% 90%;
+        --background-950: 231 76% 95%;
+        
+        --primary-50: 217 52% 5%;
+        --primary-100: 216 53% 10%;
+        --primary-200: 216 51% 20%;
+        --primary-300: 216 52% 30%;
+        --primary-400: 216 51% 40%;
+        --primary-500: 216 51% 50%;
+        --primary-600: 216 51% 60%;
+        --primary-700: 216 52% 70%;
+        --primary-800: 216 51% 80%;
+        --primary-900: 216 53% 90%;
+        --primary-950: 217 52% 95%;
+        
+        --secondary-50: 217 69% 5%;
+        --secondary-100: 216 73% 10%;
+        --secondary-200: 216 71% 20%;
+        --secondary-300: 216 71% 30%;
+        --secondary-400: 216 71% 40%;
+        --secondary-500: 216 71% 50%;
+        --secondary-600: 216 71% 60%;
+        --secondary-700: 216 71% 70%;
+        --secondary-800: 216 71% 80%;
+        --secondary-900: 216 73% 90%;
+        --secondary-950: 217 69% 95%;
+        
+        --accent-50: 217 92% 5%;
+        --accent-100: 216 92% 10%;
+        --accent-200: 216 90% 20%;
+        --accent-300: 216 91% 30%;
+        --accent-400: 216 91% 40%;
+        --accent-500: 216 91% 50%;
+        --accent-600: 216 91% 60%;
+        --accent-700: 216 91% 70%;
+        --accent-800: 216 90% 80%;
+        --accent-900: 216 92% 90%;
+        --accent-950: 217 92% 95%;
+      }
+      body {
+        font-family: 'Optima', 'Space Grotesk', sans-serif;
+        background-color: var(--page-bg);
+        color: var(--text);
+        overflow: hidden; 
+        margin: 0;
+        /* Responsive body text: 16px minimum, 20px maximum */
+        font-size: clamp(1rem, 1vw + 0.75rem, 1.25rem);
+        line-height: 1.6;
+      }
+      h1, h2, h3, h4, h5, h6 {
+        font-family: 'Optima', 'Space Grotesk', sans-serif;
+        line-height: 1.2;
+      }
+      h1 {
+        /* Headlines dynamically max out at 52px per user request */
+        font-size: clamp(2rem, 4vw + 1rem, 3.25rem);
+      }
+      h2 {
+        font-size: clamp(1.75rem, 3vw + 1rem, 2.75rem);
+      }
+      h3 {
+        font-size: clamp(1.5rem, 2vw + 1rem, 2.25rem);
+      }
+      
+      /* ---------- Video background ---------- */
+      .wave-bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: var(--page-bg); pointer-events: none; }
+      /* The still poster sits on the layer itself, so it shows from the first paint (before any JS) and
+         stays while the video buffers; the video dissolves in over it once it can play smoothly (.is-ready). */
+      .wave-bg { --poster-dark: url(/wave/poster-dark.jpg); --poster-light: url(/wave/poster-light.jpg);
+        background: var(--poster-dark) center / cover no-repeat, var(--page-bg); }
+      :root[data-theme="light"] .wave-bg { background: var(--poster-light) center / cover no-repeat, var(--page-bg); }
+      .wave-bg:not(.is-ready) video { opacity: 0; }
+      @media (orientation: portrait) and (max-width: 1100px) {
+        .wave-bg { --poster-dark: url(/wave/poster-dark-portrait.jpg); --poster-light: url(/wave/poster-light-portrait.jpg); }
+      }
+      .wave-bg video {
+        position: absolute; inset: 0; width: 100%; height: 100%;
+        object-fit: cover;
+        opacity: 0; /* hidden theme keeps playing in sync underneath — never visibility/display */
+      }
+      .wave-bg video.is-active { opacity: 1; z-index: 1; }
+      .wave-bg video.is-entering { opacity: 1; z-index: 2; will-change: clip-path; }
+      .wave-bg::after { content: ""; position: absolute; inset: 0; z-index: 3; background: var(--scrim); pointer-events: none; }
+      /* Fine grain at screen resolution: dithers gradient banding without the video codec ever seeing it. Static, never animated. */
+      .wave-bg::before {
+        content: ""; position: absolute; inset: 0; z-index: 4; pointer-events: none;
+        background: url(/wave/grain.png) 0 0 / 128px 128px;
+        opacity: var(--grain-opacity); mix-blend-mode: var(--grain-blend);
+      }
+
+      @media (orientation: portrait) and (max-width: 1100px) {
+        :root, :root[data-theme="light"] { --scrim: linear-gradient(180deg, rgba(238, 240, 243, .65), rgba(238, 240, 243, 0) 55%); }
+        :root[data-theme="dark"] { --scrim: linear-gradient(180deg, rgba(2, 8, 38, .55), rgba(2, 8, 38, 0) 55%); }
+      }
+
+      /* ---------- View Transition: circle reveal ---------- */
+      ::view-transition-old(root),
+      ::view-transition-new(root) {
+        animation: none;
+        mix-blend-mode: normal;
+      }
+      ::view-transition-new(root) { z-index: 2; }
+      ::view-transition-old(root) { z-index: 1; }
+
+      /* Fallback for browsers without View Transitions: crossfade UI colours while the video circle-reveals */
+      .no-vt body, .no-vt .glass-panel, .no-vt .glass-pill, .no-vt .glass-card {
+        transition: color .9s ease, background .9s ease, border-color .9s ease, box-shadow .9s ease;
+      }
+      /* Custom Scrollbar */
+      ::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: transparent; 
+      }
+      ::-webkit-scrollbar-thumb {
+        background: hsl(var(--primary-600) / 0.3); 
+        border-radius: 10px;
+        transition: background 0.3s ease;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: hsl(var(--primary-600) / 0.5); 
+      }
+
+      .gradient-bg {
+        /* Obsidian Black Gradient */
+        background: radial-gradient(circle at 50% -20%, hsl(var(--background-100)) 0%, hsl(var(--background-50)) 80%);
+        position: relative;
+      }
+
+      /* Liquid Glass Base Transition */
+      .glass-transition {
+        transition: background 0.5s ease-in-out, border-color 0.5s ease-in-out, color 0.5s ease-in-out, box-shadow 0.5s ease-in-out;
+      }
+
+      /*
+       * Liquid glass (direction A). Three levels read the theme tokens and differ only in blur and depth.
+       * Backdrop-root rule: never animate opacity, filter or mask on an ANCESTOR of a glass surface while it is on
+       * screen, and never pin glass into its own layer (translateZ / will-change / contain): Chromium then keeps a
+       * stale backdrop and shows grey or offset patches. In Chromium the refraction layer (lib/liquidGlass.ts)
+       * replaces the backdrop-filter inline with a lens filter plus a lighter blur.
+       */
+      :root {
+        --glass-blur-panel: 20px; --glass-blur-pill: 16px; --glass-blur-card: 12px;
+        --glass-saturate: 180%;
+      }
+      @media (max-width: 768px) {
+        :root { --glass-blur-panel: 14px; --glass-blur-pill: 10px; --glass-blur-card: 8px; }
+      }
+      .glass-panel, .glass-pill, .glass-card {
+        background: linear-gradient(135deg, var(--glass-bg-hi), var(--glass-bg));
+        border: 1px solid var(--glass-border);
+        border-top-color: var(--glass-shine);
+      }
+      .glass-panel { --gb: var(--glass-blur-panel); }
+      .glass-pill  { --gb: var(--glass-blur-pill); border-radius: 9999px; }
+      .glass-card  { --gb: var(--glass-blur-card); }
+      .glass-panel, .glass-pill, .glass-card {
+        -webkit-backdrop-filter: blur(var(--gb)) saturate(var(--glass-saturate));
+        backdrop-filter: blur(var(--gb)) saturate(var(--glass-saturate));
+        box-shadow:
+          var(--glass-shadow),
+          inset 0 1px 1px 0 var(--glass-shine),
+          inset 0 -1px 2px 0 var(--glass-inner-shade);
+        transition: background-color .4s ease, border-color .4s ease, box-shadow .4s ease, transform .4s cubic-bezier(.25,.8,.25,1);
+      }
+
+      /* Interactive cards: lift + accent ring + shadow only (no sheen: nothing in the scene casts light) */
+      .glass-card:hover {
+        background: linear-gradient(135deg, var(--glass-bg-hi), var(--glass-bg-hi));
+        border-color: rgba(59,130,246,0.3);
+        border-top-color: rgba(59,130,246,0.5);
+        border-left-color: rgba(59,130,246,0.4);
+        box-shadow:
+          var(--glass-shadow),
+          inset 0 1px 2px 0 var(--glass-shine),
+          inset 0 0 15px 0 rgba(59,130,246,0.15),
+          0 0 0 1px rgba(59,130,246,0.2);
+        transform: translateY(-4px) scale(1.01);
+      }
+
+
+      @keyframes gradientShift {
+        0%, 100% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+      }
+
+      @keyframes gradientText {
+        0% { background-position: 0% center; }
+        100% { background-position: 200% center; }
+      }
+
+      .animate-gradient-text {
+        animation: gradientText 8s linear infinite;
+      }
+
+      @keyframes scrollReviews {
+        0% { transform: translateX(0); }
+        100% { transform: translateX(-50%); }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .animated-gradient, .animate-gradient-text { animation: none !important; }
+        *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+      }
+
+      /* GPU-accelerated smooth scrolling */
+      .custom-scrollbar { scroll-behavior: smooth; -webkit-overflow-scrolling: touch; }
+
+      /* Content visibility for off-screen performance */
+      .cv-auto { content-visibility: auto; contain-intrinsic-size: auto 500px; }
+
+      /* Prevent layout shift on images */
+      img { content-visibility: auto; }
+    </style>
+</head>
   <body>
     <div id="root"></div>
   <script type="module" src="/index.tsx"></script>

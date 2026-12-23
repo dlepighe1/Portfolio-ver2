@@ -1,9 +1,11 @@
 import React, { ReactNode, useRef, useEffect, createContext, useContext, useState } from 'react';
 import Navbar from './Navbar';
-import BackgroundLayer from './BackgroundLayer';
-import { Linkedin, Github, Twitter } from 'lucide-react';
-import { useLocation } from 'react-router-dom';
-import { PROFILE_LINKS } from '../constants';
+import { flushSync } from 'react-dom';
+import BackgroundLayer, { BackgroundLayerHandle, Theme } from './BackgroundLayer';
+import { Linkedin, Github } from 'lucide-react';
+import { initLiquidGlass } from '../lib/liquidGlass';
+import { SITE, externalLink } from '../lib/site';
+import { initLiquidDrop } from '../lib/liquidDrop';
 
 interface LayoutProps {
   children: ReactNode;
@@ -26,70 +28,41 @@ export const useScrollContext = () => {
 
 const Layout: React.FC<LayoutProps> = ({ children }) => {
   const mainRef = useRef<HTMLElement>(null);
-  const { pathname } = useLocation();
 
-  const [isDark, setIsDark] = useState(true);
+  const backgroundRef = useRef<BackgroundLayerHandle>(null);
 
-  useEffect(() => {
-    if (isDark) {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-    }
-  }, [isDark]);
+  // The inline script in index.html has already set data-theme before first paint.
+  const [isDark, setIsDark] = useState(() => document.documentElement.dataset.theme !== 'light');
 
-  const toggleTheme = (e: React.MouseEvent) => {
-    if (!document.startViewTransition) {
-      setIsDark((prev) => !prev);
-      return;
-    }
-    
-    const x = e.clientX;
-    const y = e.clientY;
-
-    const endRadius = Math.hypot(
-      Math.max(x, window.innerWidth - x),
-      Math.max(y, window.innerHeight - y)
-    );
-
-    const transition = document.startViewTransition(() => {
-      setIsDark((prev) => !prev);
-    });
-
-    transition.ready.then(() => {
-      document.documentElement.animate(
-        {
-          clipPath: [
-            `circle(0px at ${x}px ${y}px)`,
-            `circle(${endRadius}px at ${x}px ${y}px)`
-          ]
-        },
-        {
-          // 1000ms was long enough that the second half of the sweep felt like
-          // waiting rather than watching. 560ms with a strong ease-out covers
-          // most of the screen in the first third of the animation, which is
-          // where the effect actually reads.
-          duration: 560,
-          easing: 'cubic-bezier(0.23, 1, 0.32, 1)',
-          pseudoElement: '::view-transition-new(root)'
-        }
-      );
-    });
+  const toggleTheme = (e: React.MouseEvent<HTMLButtonElement>) => {
+    const to: Theme = isDark ? 'light' : 'dark';
+    const applyTheme = () => {
+      const root = document.documentElement;
+      root.dataset.theme = to;
+      root.classList.toggle('dark', to === 'dark');
+      try { localStorage.setItem('theme', to); } catch { /* private mode etc. */ }
+      // Commit synchronously so the View Transition snapshots the new theme.
+      flushSync(() => setIsDark(to === 'dark'));
+    };
+    backgroundRef.current?.switchTheme(to, e.currentTarget.getBoundingClientRect(), applyTheme);
   };
 
-  // Scroll to top on route change within the scroll container
+  // Liquid glass: quality selector + refraction layer (Chromium), and the corner drop on glass cards.
   useEffect(() => {
-    if (mainRef.current) {
-      mainRef.current.scrollTop = 0;
-    }
-  }, [pathname]);
+    const stopGlass = initLiquidGlass();
+    const stopDrop = initLiquidDrop();
+    return () => { stopDrop(); stopGlass(); };
+  }, []);
+
+  // Scroll-to-top on route change happens in App, inside the view transition, so the old
+  // page's snapshot is taken where the visitor left it.
 
   return (
     <ScrollContext.Provider value={{ scrollContainerRef: mainRef }}>
-      <div className={`h-dvh relative selection:bg-blue-500/30 dark:selection:text-blue-200 selection:text-blue-700 overflow-hidden flex flex-col transition-colors duration-500 ${isDark ? 'text-slate-200' : 'text-slate-800'}`}>
-        
+      <div className={`h-screen relative selection:bg-blue-500/30 dark:selection:text-blue-200 selection:text-blue-700 overflow-hidden flex flex-col transition-colors duration-500 text-[color:var(--text)]`}>
+
         {/* Wave Background */}
-        <BackgroundLayer isDark={isDark} />
+        <BackgroundLayer ref={backgroundRef} />
         
         <Navbar isDark={isDark} toggleTheme={toggleTheme} />
         
@@ -104,31 +77,18 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
           
           {/* Footer */}
           <footer className="relative z-10 glass-panel border-b-0 border-x-0 rounded-none shrink-0 mt-auto text-slate-600 dark:text-slate-400">
-            <div className="max-w-7xl mx-auto py-fl-sm px-fl-md flex flex-col md:flex-row justify-between items-center text-fl--2 gap-fl-xs">
-              <p className="m-0">© {new Date().getFullYear()} DL. All rights reserved.</p>
-              {/* The icons stay 18px, but each link carries a 44×44 hit area via
-                  padding and a negative margin, so touch targets meet the
-                  minimum without the row growing taller. */}
-              <div className="flex gap-fl-2xs -mx-3">
-                {[
-                  { href: PROFILE_LINKS.linkedin, label: 'LinkedIn', Icon: Linkedin },
-                  { href: PROFILE_LINKS.github, label: 'GitHub', Icon: Github },
-                  { href: PROFILE_LINKS.twitter, label: 'Twitter', Icon: Twitter },
-                ].map(({ href, label, Icon }) => (
-                  <a
-                    key={label}
-                    href={href}
-                    target="_blank"
-                    rel="noreferrer"
-                    aria-label={label}
-                    className="grid place-items-center w-11 h-11 rounded-full text-slate-500
-                      hover:text-blue-400 transition-colors duration-fast ease-out-strong
-                      focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
-                  >
-                    <Icon size={18} />
-                  </a>
-                ))}
+            <div className="max-w-7xl mx-auto py-4 px-4 grid grid-cols-1 md:grid-cols-3 gap-2 items-center text-xs text-center md:text-left">
+              <p>Based in the US</p>
+              <div className="flex gap-2 justify-center md:justify-end md:col-start-3 md:row-start-1 -my-3">
+                <a {...externalLink(SITE.socials.linkedin)} className="inline-flex items-center justify-center min-h-11 min-w-11 rounded-full hover:text-blue-400 transition-colors text-slate-500" aria-label="LinkedIn">
+                  <Linkedin size={18} />
+                </a>
+                <a {...externalLink(SITE.socials.github)} className="inline-flex items-center justify-center min-h-11 min-w-11 rounded-full hover:text-blue-400 transition-colors text-slate-500" aria-label="GitHub">
+                  <Github size={18} />
+                </a>
               </div>
+              {/* Phones: location, socials, then copyright last. From md: copyright takes the centre column. */}
+              <p className="md:col-start-2 md:row-start-1 md:text-center">© {new Date().getFullYear()} David Lepighe. All rights reserved.</p>
             </div>
           </footer>
         </main>

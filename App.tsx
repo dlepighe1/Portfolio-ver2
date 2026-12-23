@@ -1,128 +1,66 @@
-import React, { Suspense, lazy, useEffect, useState } from 'react';
+import React, { useLayoutEffect, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import Layout from './components/Layout';
-import Preloader from './components/Preloader';
-import { ProjectsProvider, useProjects } from './lib/ProjectsContext';
-import { prefetchAppAssets } from './lib/prefetch';
-import { initDeviceTier } from './lib/deviceTier';
-import { DUR, EASE, TRAVEL } from './lib/motion';
+import { MotionConfig } from 'framer-motion';
+import Layout, { useScrollContext } from './components/Layout';
+import Home from './pages/Home';
+import About from './pages/About';
+import Projects from './pages/Projects';
+import Contact from './pages/Contact';
+import ProjectDetails from './pages/ProjectDetails';
+import NotFound from './pages/NotFound';
+import Seo from './components/Seo';
 
-const Home = lazy(() => import('./pages/Home'));
-const About = lazy(() => import('./pages/About'));
-const Projects = lazy(() => import('./pages/Projects'));
-const Contact = lazy(() => import('./pages/Contact'));
-const ProjectDetails = lazy(() => import('./pages/ProjectDetails'));
-
-/**
- * Route transition.
- *
- * Two things this deliberately does not do:
- *
- * • It does not leave an inline `opacity` on the wrapper once it has settled.
- *   Every glass panel on the page is a descendant of this element, and an
- *   ancestor with `opacity < 1` becomes their backdrop root — so for the length
- *   of the transition they sample this wrapper's transparent offscreen surface
- *   rather than the page. `onAnimationComplete` clears the inline styles so the
- *   wrapper stops being a composited layer the moment it is done, which is what
- *   stops a panel occasionally freezing as a flat rectangle.
- *
- * • It does not travel far. 15px down plus a 300ms fade on every navigation is
- *   the sort of thing that feels considered on the first visit and slow by the
- *   fourth. The exit is shorter than the enter for the same reason.
+/*
+ * Route changes go through the View Transitions API. The browser snapshots the whole old screen
+ * (video, glass and all) and fades that picture out over the live new page, whose own entrance
+ * (words rising, cards lifting) plays underneath. Nothing in the DOM fades, so no glass surface
+ * ever samples a semi-transparent wrapper. Without the API, the page swaps and the entrance plays.
+ * The displayed location lags the real one by the length of one startViewTransition call.
  */
-const PageTransition: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const reduce = useReducedMotion();
-  const ref = React.useRef<HTMLDivElement>(null);
-
-  return (
-    <motion.div
-      ref={ref}
-      initial={reduce ? { opacity: 0 } : { opacity: 0, y: TRAVEL.base }}
-      animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0 }}
-      exit={reduce ? { opacity: 0 } : { opacity: 0, y: -TRAVEL.sm }}
-      transition={{ duration: reduce ? 0.01 : DUR.slow, ease: EASE.out }}
-      onAnimationComplete={() => {
-        const el = ref.current;
-        if (!el) return;
-        el.style.opacity = '';
-        el.style.transform = '';
-        el.style.willChange = '';
-      }}
-      className="w-full h-full"
-    >
-      {children}
-    </motion.div>
-  );
-};
-
 const AnimatedRoutes: React.FC = () => {
   const location = useLocation();
+  const { scrollContainerRef } = useScrollContext();
+  const [shown, setShown] = useState(location);
+
+  useLayoutEffect(() => {
+    if (location.pathname === shown.pathname) { setShown(location); return; }
+    const root = document.documentElement;
+    const swap = () => {
+      flushSync(() => setShown(location));
+      // 'instant' overrides the container's scroll-behavior: smooth; the jump hides behind the fade.
+      scrollContainerRef.current?.scrollTo({ top: 0, behavior: 'instant' });
+    };
+    // Skip while the theme reveal owns the view transition, or where the API is missing.
+    if (typeof document.startViewTransition !== 'function' || root.classList.contains('theme-switching')) { swap(); return; }
+    root.classList.add('route-vt');
+    const vt = document.startViewTransition(swap);
+    const done = () => root.classList.remove('route-vt');
+    vt.finished.then(done, done);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [location]);
 
   return (
-    <Suspense fallback={<div className="min-h-screen" />}>
-      <AnimatePresence mode="wait">
-        <Routes key={location.pathname} location={location}>
-          <Route path="/" element={<PageTransition><Home /></PageTransition>} />
-          <Route path="/about" element={<PageTransition><About /></PageTransition>} />
-          <Route path="/projects" element={<PageTransition><Projects /></PageTransition>} />
-          <Route path="/projects/:id" element={<PageTransition><ProjectDetails /></PageTransition>} />
-          <Route path="/contact" element={<PageTransition><Contact /></PageTransition>} />
-        </Routes>
-      </AnimatePresence>
-    </Suspense>
+    <Routes location={shown}>
+      <Route path="/" element={<><Seo /><Home /></>} />
+      <Route path="/about" element={<><Seo title="About" description="About David Lepighe: experience, skills, credentials and how he works across software, data, design and automation." /><About /></>} />
+      <Route path="/projects" element={<><Seo title="Projects" description="Selected software, data science, UI/UX and AI automation projects by David Lepighe, with case studies." /><Projects /></>} />
+      <Route path="/projects/:id" element={<ProjectDetails />} />
+      <Route path="/contact" element={<><Seo title="Contact" description="Get in touch with David Lepighe about roles, freelance projects or collaborations." /><Contact /></>} />
+      <Route path="*" element={<><Seo title="Page not found" noindex /><NotFound /></>} />
+    </Routes>
   );
 };
 
-// First-launch gate: the liquid preloader covers the app until the critical
-// shell is ready (fonts + CMS project data + a short minimum so it never
-// flashes). Once it exits, every route chunk and project image prefetches in
-// the background, so later page transitions render instantly and completely.
-const BootGate: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { projects, loading } = useProjects();
-  const [minTimeDone, setMinTimeDone] = useState(false);
-  const [fontsReady, setFontsReady] = useState(false);
-
-  useEffect(() => {
-    // Decide the visual budget before the first real paint, so low-end machines
-    // never render the expensive tier even briefly.
-    initDeviceTier();
-
-    const t = setTimeout(() => setMinTimeDone(true), 900);
-    if (document.fonts?.ready) {
-      document.fonts.ready.then(() => setFontsReady(true));
-    } else {
-      setFontsReady(true);
-    }
-    return () => clearTimeout(t);
-  }, []);
-
-  const booting = loading || !minTimeDone || !fontsReady;
-
-  useEffect(() => {
-    if (!booting) prefetchAppAssets(projects);
-  }, [booting, projects]);
-
-  return (
-    <>
-      {children}
-      <AnimatePresence>{booting && <Preloader />}</AnimatePresence>
-    </>
-  );
-};
-
-const App: React.FC = () => {
-  return (
-    <ProjectsProvider>
-      <Router>
-        <BootGate>
-          <Layout>
-            <AnimatedRoutes />
-          </Layout>
-        </BootGate>
-      </Router>
-    </ProjectsProvider>
-  );
-};
+const App: React.FC = () => (
+  // reducedMotion="user": with the OS setting on, framer drops every transform and keeps only fades.
+  <MotionConfig reducedMotion="user">
+    <Router>
+      <Layout>
+        <AnimatedRoutes />
+      </Layout>
+    </Router>
+  </MotionConfig>
+);
 
 export default App;

@@ -1,12 +1,13 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, useScroll, useTransform, AnimatePresence } from 'framer-motion';
+import { RevealWords, Rise } from '../components/Reveal';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ChevronDown, ChevronUp, Download, ExternalLink, Layers, Server, Database, Cloud, Wrench } from 'lucide-react';
-import { HOBBIES, SERVICE_AREAS, EXPERIENCE, CREDENTIALS, SKILLS } from '../constants';
+import { HOBBIES, SERVICE_AREAS, EXPERIENCE, CREDENTIALS, SKILLS, AT_A_GLANCE, PRINCIPLES } from '../constants';
 import { SectionId, Skill, Credential, ExperienceItem } from '../types';
 import { useScrollContext } from '../components/Layout';
-import { useReveal } from '../hooks/useReveal';
 import { RippleIcon } from '../components/RippleIcon';
+import { SITE } from '../lib/site';
 
 const CodeTextIcon = ({ className }: { className?: string }) => (
   <span className={`${className} flex items-center justify-center font-mono font-bold tracking-tighter text-[10px]`}>
@@ -25,27 +26,27 @@ const CATEGORY_ICONS: Record<string, React.ComponentType<any>> = {
 
 const SectionWrapper: React.FC<{ id: SectionId; children: React.ReactNode; title: string }> = ({ id, children, title }) => {
   const ref = useRef<HTMLDivElement>(null);
-  const revealRef = useReveal<HTMLDivElement>();
+  const { scrollContainerRef } = useScrollContext();
+
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    container: scrollContainerRef,
+    offset: ["start end", "end start"]
+  });
 
   return (
     <section id={id} ref={ref} className="min-h-[50vh] py-16 md:py-20 scroll-mt-24 relative flex flex-col justify-center">
-      {/* Travel only, no fade: every About section body contains glass cards,
-          and an ancestor whose opacity dips below 1 becomes their backdrop root,
-          which makes the glass sample a transparent surface rather than the
-          page. Runs as a CSS transition, so no per-frame work on the main
-          thread while the user is scrolling. */}
-      <div ref={revealRef} className="reveal-lift relative z-10">
+      {/* Sections hold glass cards, so the wrapper only rises; the title's words rise from a mask. */}
+      <Rise inView className="relative z-10">
         <div className="mb-10 lg:mb-12">
-          <h2 className="text-3xl md:text-5xl font-bold text-slate-900 dark:text-white tracking-tight">
-            {title}
-          </h2>
+          <RevealWords as="h2" inView text={title} className="text-3xl md:text-5xl font-bold text-slate-900 dark:text-white tracking-tight" />
           <div className="flex items-center gap-2 mt-4 ml-1">
             <div className="h-1.5 w-16 bg-blue-500 rounded-full" />
             <div className="h-1.5 w-3 bg-blue-500/30 rounded-full" />
           </div>
         </div>
         {children}
-      </div>
+      </Rise>
     </section>
   );
 };
@@ -108,8 +109,9 @@ const About: React.FC = () => {
 
   const sectionsList: { id: SectionId; label: string }[] = [
     { id: 'story', label: 'My Story' },
+    { id: 'services', label: 'What I work on' },
+    { id: 'approach', label: 'How I work' },
     { id: 'hobbies', label: 'Hobbies' },
-    { id: 'services', label: 'What I do' },
     { id: 'education', label: 'Education' },
     { id: 'experience', label: 'Experience' },
     { id: 'tech-stack', label: 'Tech Stack' },
@@ -153,7 +155,7 @@ const About: React.FC = () => {
         - Fit the entire box as requested.
         - object-cover ensures it fills the container.
       */}
-      <div className="w-12 h-12 md:w-14 md:h-14 rounded-lg glass-inset border border-transparent flex items-center justify-center shrink-0 group-hover:scale-105 transition-all duration-500 shadow-lg overflow-hidden relative">
+      <div className="w-12 h-12 md:w-14 md:h-14 rounded-lg glass-card border border-transparent flex items-center justify-center shrink-0 group-hover:scale-105 transition-all duration-500 shadow-lg overflow-hidden relative">
         {credential.imageUrl ? (
           <img
             src={credential.imageUrl}
@@ -191,7 +193,7 @@ const About: React.FC = () => {
             href={credential.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="grid place-items-center w-11 h-11 absolute bottom-1 right-1 rounded-lg bg-black/5 dark:bg-white/5 hover:bg-blue-600/20 border border-gray-200 dark:border-white/10 hover:border-blue-500/50 text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-white transition-all duration-300 shadow-sm opacity-0 group-hover:opacity-100 translate-y-1 group-hover:translate-y-0 hover-reveal"
+            className="absolute bottom-3 right-3 p-1.5 rounded-lg bg-black/5 dark:bg-white/5 hover:bg-blue-600/20 border border-gray-200 dark:border-white/10 hover:border-blue-500/50 text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-white transition-all duration-300 shadow-sm opacity-0 group-hover:opacity-100 translate-y-1 group-hover:translate-y-0"
             title="View Credential"
           >
             <ExternalLink size={14} />
@@ -218,7 +220,7 @@ const About: React.FC = () => {
           {skills.map((skill) => (
             <div key={skill.name} className="flex flex-col items-center gap-2 group relative">
               {/* Increased size from w-12/h-12 to w-16/h-16 and icon size from 20 to 28 */}
-              <div className="w-16 h-16 rounded-2xl glass-inset border border-white/10 flex items-center justify-center text-slate-500 dark:text-slate-400 group-hover:text-blue-500 dark:group-hover:text-blue-400 group-hover:border-blue-500/30 transition-all duration-300 group-hover:-translate-y-1 shadow-lg relative overflow-hidden z-10">
+              <div className="w-16 h-16 rounded-2xl glass-card border border-white/10 flex items-center justify-center text-slate-500 dark:text-slate-400 group-hover:text-blue-500 dark:group-hover:text-blue-400 group-hover:border-blue-500/30 transition-all duration-300 group-hover:-translate-y-1 shadow-lg relative overflow-hidden z-10">
                 {typeof skill.icon === 'string' ? skill.icon : <skill.icon size={28} />}
               </div>
               <span className="text-xs font-medium text-blue-700 dark:text-blue-300 opacity-0 group-hover:opacity-100 transition-all duration-300 absolute -bottom-7 whitespace-nowrap z-20 pointer-events-none">
@@ -271,7 +273,7 @@ const About: React.FC = () => {
         <div className="pl-14 md:pl-20">
           <motion.div
             whileHover={{ x: 5 }}
-            className="glass-panel p-6 md:p-8 rounded-[2.5rem] border border-white/10 transition-all duration-500 relative overflow-hidden group/card shadow-xl"
+            className="glass-card p-6 md:p-8 rounded-[2.5rem] border border-white/10 transition-all duration-500 relative overflow-hidden group/card shadow-xl"
           >
             {/* Card Internal Glow */}
             <div className="absolute top-0 right-0 w-32 h-32 bg-blue-500/5 rounded-full blur-[60px] pointer-events-none group-hover/card:bg-blue-500/10 transition-colors" />
@@ -285,6 +287,11 @@ const About: React.FC = () => {
                   <p className="text-sm text-blue-400/80 font-bold mt-1.5 tracking-wider uppercase group-hover/card:text-blue-300 transition-colors">
                     {job.company}
                   </p>
+                  {job.stack && (
+                    <p className="text-sm italic text-slate-500 dark:text-slate-400 mt-1.5">
+                      {job.stack.join(', ')}
+                    </p>
+                  )}
                 </div>
 
                 {/* Enhanced Time Badge */}
@@ -403,15 +410,8 @@ const About: React.FC = () => {
           </div>
         </div>
 
-        {/* Content Area.
-            `min-w-0` for the same reason as the Tech Stack tracks below: this is
-            the `1fr` column of a `[140px_1fr]` grid, and a `1fr` track still
-            refuses to shrink below its content's min-content width. The widest
-            thing inside is the skill-tile row, so without this the column
-            quietly grows past the viewport and the whole page scrolls sideways
-            at tablet widths. Both the outer and inner grids need it — fixing
-            only one leaves the overflow intact. */}
-        <div className="pb-10 min-w-0">
+        {/* Content Area */}
+        <div className="pb-10">
 
           <SectionWrapper id="story" title="My Story">
             <div className="glass-card p-6 md:p-8 rounded-2xl border border-white/10 transition-all duration-500 relative overflow-hidden group">
@@ -468,14 +468,15 @@ const About: React.FC = () => {
                 <div className="flex flex-col sm:flex-row items-center justify-center gap-3 md:flex-1 lg:flex-none">
                   <Link
                     to="/contact"
-                    className="w-full sm:w-auto whitespace-nowrap inline-flex items-center justify-center gap-2 min-h-11 px-5 py-3 glass-pill text-slate-900 dark:text-white border-transparent text-xs font-semibold transition-all group hover:scale-105"
+                    className="w-full sm:w-auto whitespace-nowrap inline-flex items-center justify-center gap-2 px-5 py-3 glass-pill text-slate-900 dark:text-white border-transparent text-xs font-semibold transition-all group hover:scale-105"
                   >
                     Let's bring projects to life
                     <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
                   </Link>
                   <a
-                    href="#"
-                    className="w-full sm:w-auto whitespace-nowrap inline-flex items-center justify-center gap-2 min-h-11 px-5 py-3 rounded-full bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 text-white text-xs font-semibold transition-all duration-300 hover:shadow-[0_0_20px_rgba(37,99,235,0.3)] hover:-translate-y-0.5 border border-white/5 shadow-lg group"
+                    href={SITE.resumeUrl}
+                    download
+                    className="w-full sm:w-auto whitespace-nowrap inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 text-white text-xs font-semibold transition-all duration-300 hover:shadow-[0_0_20px_rgba(37,99,235,0.3)] hover:-translate-y-0.5 border border-white/5 shadow-lg group"
                   >
                     <Download size={14} />
                     <span>Download Resume</span>
@@ -486,7 +487,7 @@ const About: React.FC = () => {
                 <div className="flex justify-center md:justify-end md:ml-4 lg:ml-0">
                   <button
                     onClick={handleToggleStory}
-                    className="inline-flex items-center justify-center gap-2 min-w-11 min-h-11 p-3 md:px-4 lg:px-6 py-3 glass-pill text-slate-900 dark:text-white border-transparent text-xs font-semibold transition-all group hover:scale-105"
+                    className="inline-flex items-center justify-center gap-2 p-3 md:px-4 lg:px-6 py-3 glass-pill text-slate-900 dark:text-white border-transparent text-xs font-semibold transition-all group hover:scale-105"
                     title={isStoryExpanded ? 'Collapse' : 'Expand'}
                   >
                     {/* TEXT LOGIC:
@@ -507,6 +508,46 @@ const About: React.FC = () => {
                 </div>
               </div>
             </div>
+
+            {/* At a glance */}
+            <div className="glass-card mt-5 p-5 md:p-6 rounded-2xl border border-white/10 grid grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-4">
+              {AT_A_GLANCE.map((item) => (
+                <div key={item.label} className="flex flex-col gap-1 min-w-0">
+                  <span className="text-[10px] md:text-[11px] font-mono tracking-widest uppercase text-slate-500">{item.label}</span>
+                  <span className={`text-sm md:text-base font-medium ${item.label === 'Status' ? 'text-emerald-500 dark:text-emerald-400' : 'text-slate-900 dark:text-white'}`}>{item.value}</span>
+                </div>
+              ))}
+            </div>
+          </SectionWrapper>
+
+          <SectionWrapper id="services" title="What I Work On">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              {SERVICE_AREAS.map((area, idx) => (
+                <div key={idx} className="glass-card p-8 rounded-2xl border border-white/10 transition-all group duration-300 flex flex-col items-center text-center">
+                  <div className="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-slate-800 text-blue-500 dark:text-blue-400 flex items-center justify-center mb-6 group-hover:bg-blue-600 group-hover:text-white transition-all duration-300 shadow-lg">
+                    <area.icon size={28} />
+                  </div>
+                  <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-3 group-hover:text-blue-600 dark:group-hover:text-blue-300 transition-colors">{area.title}</h3>
+                  <p className="text-slate-600 dark:text-slate-400 text-sm leading-relaxed group-hover:text-slate-800 dark:group-hover:text-slate-200 transition-colors">{area.desc}</p>
+                </div>
+              ))}
+            </div>
+          </SectionWrapper>
+
+          <SectionWrapper id="approach" title="How I Work">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              {PRINCIPLES.map((item, i) => (
+                <div key={item.title} className="glass-card p-6 rounded-2xl border border-white/10 flex items-start gap-5 transition-all duration-300 group">
+                  <div className="w-14 h-14 rounded-xl bg-slate-100 dark:bg-slate-800 text-blue-500 dark:text-blue-400 border border-gray-200 dark:border-white/10 flex items-center justify-center shrink-0 group-hover:scale-110 group-hover:bg-blue-600 group-hover:text-white transition-all duration-300 shadow-inner font-mono text-lg font-bold tabular-nums">
+                    {String(i + 1).padStart(2, '0')}
+                  </div>
+                  <div>
+                    <h3 className="font-bold text-slate-900 dark:text-white text-lg mb-1 group-hover:text-blue-600 dark:group-hover:text-blue-300 transition-colors">{item.title}</h3>
+                    <p className="text-sm text-slate-600 dark:text-slate-400 group-hover:text-slate-800 dark:group-hover:text-slate-200 transition-colors">{item.desc}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
           </SectionWrapper>
 
           <SectionWrapper id="hobbies" title="Hobbies & Interests">
@@ -520,20 +561,6 @@ const About: React.FC = () => {
                     <h3 className="font-bold text-slate-900 dark:text-white text-lg mb-1 group-hover:text-blue-600 dark:group-hover:text-blue-300 transition-colors">{hobby.name}</h3>
                     <p className="text-sm text-slate-600 dark:text-slate-400 group-hover:text-slate-800 dark:group-hover:text-slate-200 transition-colors">{hobby.desc}</p>
                   </div>
-                </div>
-              ))}
-            </div>
-          </SectionWrapper>
-
-          <SectionWrapper id="services" title="What I Do">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-              {SERVICE_AREAS.map((area, idx) => (
-                <div key={idx} className="glass-card p-8 rounded-2xl border border-white/10 transition-all group duration-300 flex flex-col items-center text-center">
-                  <div className="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-slate-800 text-blue-500 dark:text-blue-400 flex items-center justify-center mb-6 group-hover:bg-blue-600 group-hover:text-white transition-all duration-300 shadow-lg">
-                    <area.icon size={28} />
-                  </div>
-                  <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-3 group-hover:text-blue-600 dark:group-hover:text-blue-300 transition-colors">{area.title}</h3>
-                  <p className="text-slate-600 dark:text-slate-400 text-sm leading-relaxed group-hover:text-slate-800 dark:group-hover:text-slate-200 transition-colors">{area.desc}</p>
                 </div>
               ))}
             </div>
@@ -573,25 +600,16 @@ const About: React.FC = () => {
           </SectionWrapper>
 
           <SectionWrapper id="tech-stack" title="Tech Stack">
-            {/* `min-w-0` on both tracks is load-bearing. A grid column defaults to
-                `min-width: auto`, i.e. it refuses to shrink below its content's
-                min-content width — and each column contains a `flex-wrap` row of
-                64px skill tiles whose min-content width exceeds the track at
-                tablet sizes. Without this the tracks silently grow and push the
-                page 18px wider than the viewport. `min-w-0` lets the track
-                shrink so the tile row wraps, which is what it was built to do.
-                The gap is fluid for the same reason: a fixed 80px gutter is a
-                large fraction of a 768px viewport but negligible at 1440px. */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-fl-2xl md:gap-fl-3xl">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-20">
               {/* Left Column */}
-              <div className="flex flex-col gap-fl-2xl min-w-0">
+              <div className="flex flex-col gap-10">
                 {renderCategoryBlock('Languages')}
                 {renderCategoryBlock('Cloud')}
                 {renderCategoryBlock('Tools')}
               </div>
 
               {/* Right Column */}
-              <div className="flex flex-col gap-fl-2xl min-w-0">
+              <div className="flex flex-col gap-10">
                 {renderCategoryBlock('Frontend')}
                 {renderCategoryBlock('Backend')}
                 {renderCategoryBlock('Database')}

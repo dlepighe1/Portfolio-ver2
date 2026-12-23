@@ -1,25 +1,22 @@
-import React from 'react'
-import { useReveal } from '../hooks/useReveal'
+import React, { useRef } from 'react'
+import { motion, useInView } from 'framer-motion'
+import { useReducedMotionSafe } from '../hooks/useReducedMotionSafe'
 import type { FadeInSectionProps } from '../types'
 
-/**
- * Scroll reveal wrapper. Kept as a named export for the existing call sites,
- * but the implementation is now a CSS transition driven by a shared
- * IntersectionObserver rather than framer-motion — see hooks/useReveal.ts for
- * why (no per-frame main-thread work, and no leftover composited layers).
- */
 export default function FadeInSection({ children, className = '', delay = 0 }: FadeInSectionProps) {
-    const ref = useReveal<HTMLDivElement>({ delay: Math.round(delay * 1000) })
+    const ref = useRef<HTMLDivElement>(null)
+    const isInView = useInView(ref, { once: true, margin: '-80px' })
+    const reduce = useReducedMotionSafe()
 
-    // `.reveal-lift` (travel, no fade) rather than `.reveal`, because this is a
-    // generic wrapper and most of what it wraps turns out to be a glass card.
-    // Fading a wrapper makes it the backdrop root for every backdrop-filter
-    // inside it, so the card samples the wrapper's transparent surface instead
-    // of the page. A component that carries its own glass should apply
-    // `.reveal` to that surface directly instead of wrapping it in this.
     return (
-        <div ref={ref} className={`reveal-lift ${className}`.trim()}>
+        <motion.div
+            ref={ref}
+            className={className}
+            initial={reduce ? { opacity: 1 } : { opacity: 0, y: 24 }}
+            animate={isInView ? { opacity: 1, y: 0 } : reduce ? { opacity: 1 } : { opacity: 0, y: 24 }}
+            transition={reduce ? { duration: 0 } : { duration: 0.5, ease: 'easeOut', delay }}
+        >
             {children}
-        </div>
+        </motion.div>
     )
 }

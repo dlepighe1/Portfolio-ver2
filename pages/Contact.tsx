@@ -1,12 +1,9 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
+import { RevealWords, Rise } from '../components/Reveal';
+import { afterHeadline, ease, motion as mt } from '../lib/motion';
 import { CheckCircle, Mail, MapPin, Clock, Github, Linkedin, Twitter, Send } from 'lucide-react';
-import { submitContactForm } from '../lib/contact';
-import { PROFILE_LINKS } from '../constants';
-
-// Public contact email (display + mailto fallback). The Web3Forms key used
-// for actual delivery lives in VITE_WEB3FORMS_KEY — see .env.example.
-const CONTACT_EMAIL = (import.meta.env.VITE_CONTACT_EMAIL as string | undefined) ?? '';
+import { SITE, externalLink } from '../lib/site';
 
 const Contact: React.FC = () => {
   const [formState, setFormState] = useState({
@@ -15,24 +12,34 @@ const Contact: React.FC = () => {
     subject: '',
     message: ''
   });
-
-  const [botcheck, setBotcheck] = useState('');
+  
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
+  const [botcheck, setBotcheck] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (botcheck) return; // honeypot ticked: a bot, drop it silently
+    if (!SITE.web3formsKey) { setStatus('error'); return; }
     setStatus('submitting');
-    const result = await submitContactForm({ ...formState, botcheck });
-    if (result.ok) {
+    try {
+      const res = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          access_key: SITE.web3formsKey,
+          from_name: 'Portfolio contact form',
+          name: formState.name,
+          email: formState.email,
+          subject: `[Portfolio] ${formState.subject}`,
+          message: formState.message,
+          botcheck: false,
+        }),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.success) throw new Error(data?.message || `HTTP ${res.status}`);
       setStatus('success');
       setFormState({ name: '', email: '', subject: '', message: '' });
-    } else if (result.error === 'not-configured' && CONTACT_EMAIL) {
-      // No delivery key configured yet: open the visitor's mail app prefilled
-      // so the message is never silently lost.
-      const body = `${formState.message}\n\n— ${formState.name} (${formState.email})`;
-      window.location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(formState.subject)}&body=${encodeURIComponent(body)}`;
-      setStatus('idle');
-    } else {
+    } catch {
       setStatus('error');
     }
   };
@@ -50,34 +57,20 @@ const Contact: React.FC = () => {
         
         {/* Header Section */}
         <div className="text-center mb-16 space-y-4 max-w-2xl mx-auto">
-          <motion.div
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="inline-block"
-          >
-             <h1 className="text-4xl md:text-5xl font-bold text-slate-900 dark:text-white tracking-tight pb-1">
-              Get In Touch
-            </h1>
-          </motion.div>
-          <motion.p 
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.1 }}
-            className="text-slate-600 dark:text-slate-400 text-base md:text-lg leading-relaxed"
-          >
-            Have a project in mind, or just want to chat? I'd love to hear from you.
-          </motion.p>
+          <RevealWords text="Get In Touch" delay={mt.delay + 0.16}
+            className="text-4xl md:text-5xl font-bold text-slate-900 dark:text-white tracking-tight pb-1" />
+          <Rise fade distance={0.5} delay={afterHeadline(3)}>
+            <p className="text-slate-600 dark:text-slate-400 text-base md:text-lg leading-relaxed">
+              Have a project in mind, or just want to chat? I'd love to hear from you.
+            </p>
+          </Rise>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-5 gap-8 lg:gap-12">
           
           {/* Left Column: Form (Spans 3 cols) */}
-          <motion.div
-             initial={{ opacity: 0, y: 20 }}
-             animate={{ opacity: 1, y: 0 }}
-             transition={{ delay: 0.15, duration: 0.5, ease: [0.25, 0.1, 0.25, 1] }}
-             className="lg:col-span-3"
-          >
+          {/* Glass cards that hold more glass (inputs, icon tiles) rise without fading. */}
+          <Rise delay={afterHeadline(3) + mt.stagger * 3} className="lg:col-span-3">
              <div className="glass-card p-8 md:p-10 rounded-3xl h-full relative overflow-hidden">
                 
                 <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-8">Send a Message</h2>
@@ -85,8 +78,8 @@ const Contact: React.FC = () => {
                 {status === 'success' ? (
                    <div className="h-full flex flex-col items-center justify-center text-center space-y-6 min-h-[400px]">
                      <motion.div 
-                       initial={{ scale: 0 }} 
-                       animate={{ scale: 1 }} 
+                       initial={{ scale: 0.6, opacity: 0 }}
+                       animate={{ scale: 1, opacity: 1, transition: { duration: mt.duration * 0.8, ease } }}
                        className="w-20 h-20 bg-primary-500/20 rounded-full flex items-center justify-center text-primary-400 border border-primary-500/30 shadow-[0_0_30px_rgba(59,130,246,0.2)]"
                      >
                        <CheckCircle size={40} />
@@ -104,70 +97,65 @@ const Contact: React.FC = () => {
                    </div>
                 ) : (
                   <form onSubmit={handleSubmit} className="space-y-6">
-                     {/* Honeypot — visually hidden, tabbed past, only bots fill it */}
-                     <input
-                       type="text"
-                       name="botcheck"
-                       value={botcheck}
-                       onChange={(e) => setBotcheck(e.target.value)}
-                       tabIndex={-1}
-                       autoComplete="off"
-                       aria-hidden="true"
-                       className="absolute -left-[9999px] top-auto h-px w-px overflow-hidden"
-                     />
+                     {/* Honeypot: hidden from people and screen readers, bots fill it in */}
+                     <input type="checkbox" name="botcheck" tabIndex={-1} autoComplete="off" aria-hidden="true"
+                       checked={botcheck} onChange={(e) => setBotcheck(e.target.checked)}
+                       style={{ position: 'absolute', left: '-9999px', width: 1, height: 1, opacity: 0 }} />
                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                        <div className="space-y-2">
-                         <label className="text-xs font-bold text-slate-600 dark:text-slate-400 ml-1 uppercase tracking-wider">Name</label>
+                         <label htmlFor="contact-name" className="text-xs font-bold text-slate-400 ml-1 uppercase tracking-wider">Name</label>
                          <input 
                            required
+                           id="contact-name"
                            name="name"
                            value={formState.name}
                            onChange={handleChange}
-                           type="text"
-                           autoComplete="name"
-                           className="w-full glass-inset rounded-xl p-3.5 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-primary-500/50 transition-all text-sm"
+                           type="text" 
+                           className="w-full glass-card !border-slate-300 dark:!border-white/20 !bg-white/40 dark:!bg-black/40 rounded-xl p-3.5 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-primary-500/50 transition-all text-sm"
                            placeholder="John Doe"
                          />
                        </div>
                        
                        <div className="space-y-2">
-                         <label className="text-xs font-bold text-slate-600 dark:text-slate-400 ml-1 uppercase tracking-wider">Email</label>
+                         <label htmlFor="contact-email" className="text-xs font-bold text-slate-400 ml-1 uppercase tracking-wider">Email</label>
                          <input 
                            required
+                           id="contact-email"
                            name="email"
                            value={formState.email}
                            onChange={handleChange}
-                           type="email"
-                           autoComplete="email"
-                           className="w-full glass-inset rounded-xl p-3.5 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-primary-500/50 transition-all text-sm"
+                           type="email" 
+                           className="w-full glass-card !border-slate-300 dark:!border-white/20 !bg-white/40 dark:!bg-black/40 rounded-xl p-3.5 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-primary-500/50 transition-all text-sm"
                            placeholder="john@example.com"
                          />
                        </div>
                      </div>
 
                      <div className="space-y-2">
-                       <label className="text-xs font-bold text-slate-600 dark:text-slate-400 ml-1 uppercase tracking-wider">Subject</label>
+                       <label htmlFor="contact-subject" className="text-xs font-bold text-slate-400 ml-1 uppercase tracking-wider">Subject</label>
                        <input 
                          required
-                         name="subject"
+                         id="contact-subject"
+                           name="subject"
                          value={formState.subject}
                          onChange={handleChange}
                          type="text" 
-                         className="w-full glass-inset rounded-xl p-3.5 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-primary-500/50 transition-all text-sm"
+                         className="w-full glass-card !border-slate-300 dark:!border-white/20 !bg-white/40 dark:!bg-black/40 rounded-xl p-3.5 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-primary-500/50 transition-all text-sm"
                          placeholder="Project Inquiry"
                        />
                      </div>
 
                      <div className="space-y-2">
-                       <label className="text-xs font-bold text-slate-600 dark:text-slate-400 ml-1 uppercase tracking-wider">Message</label>
+                       <label htmlFor="contact-message" className="text-xs font-bold text-slate-400 ml-1 uppercase tracking-wider">Message</label>
                        <textarea 
                          required
-                         name="message"
+                         id="contact-message"
+                           name="message"
                          value={formState.message}
                          onChange={handleChange}
                          maxLength={500}
                          rows={5}
-                         className="w-full glass-inset rounded-xl p-3.5 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-primary-500/50 transition-all resize-none text-sm leading-relaxed"
+                         className="w-full glass-card !border-slate-300 dark:!border-white/20 !bg-white/40 dark:!bg-black/40 rounded-xl p-3.5 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-primary-500/50 transition-all resize-none text-sm leading-relaxed"
                          placeholder="Tell me about your project..."
                        />
                        <div className="text-right text-[10px] text-slate-500 font-medium">
@@ -176,14 +164,10 @@ const Contact: React.FC = () => {
                      </div>
 
                      {status === 'error' && (
-                       <div role="alert" className="glass-inset rounded-xl p-4 text-sm leading-relaxed text-red-600 dark:text-red-400 !border-red-500/30">
-                         Something went wrong sending your message. Please try again
-                         {CONTACT_EMAIL && (
-                           <> or email me directly at{' '}
-                             <a className="underline font-semibold" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
-                           </>
-                         )}.
-                       </div>
+                       <p role="alert" className="text-sm text-red-600 dark:text-red-400">
+                         Sorry, the message couldn't be sent.
+                         {SITE.email && <> Please email me directly at <a className="underline" href={`mailto:${SITE.email}`}>{SITE.email}</a>.</>}
+                       </p>
                      )}
 
                      <button
@@ -203,37 +187,28 @@ const Contact: React.FC = () => {
                   </form>
                 )}
              </div>
-          </motion.div>
+          </Rise>
 
           {/* Right Column: Info & Socials (Spans 2 cols) */}
           <div className="lg:col-span-2 flex flex-col gap-6">
               {/* Contact Info Card */}
-              <motion.div
-                 initial={{ opacity: 0, y: 20 }}
-                 animate={{ opacity: 1, y: 0 }}
-                 transition={{ delay: 0.25, duration: 0.5, ease: [0.25, 0.1, 0.25, 1] }}
-                 className="glass-card p-8 rounded-3xl flex-grow relative overflow-hidden"
-              >
+              <Rise delay={afterHeadline(3) + mt.stagger * 4.5} className="glass-card p-8 rounded-3xl flex-grow relative overflow-hidden">
                  <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-8">Contact Info</h2>
                  <div className="space-y-8">
-                    {/* Email */}
-                    <div className="flex items-center gap-4 group">
-                      <div className="w-12 h-12 rounded-2xl glass-card flex items-center justify-center shrink-0 text-primary-600 dark:text-primary-400 group-hover:bg-primary-600 group-hover:text-white transition-all duration-300 shadow-sm">
+                    {/* Email (hidden until VITE_CONTACT_EMAIL is set) */}
+                    {SITE.email && <div className="flex items-center gap-4 group">
+                      <div className="w-12 h-12 rounded-2xl glass-card flex items-center justify-center shrink-0 text-primary-600 dark:text-primary-400 group-hover:bg-primary-600 group-hover:text-white transition-all duration-300 shadow-sm border-transparent">
                         <Mail size={22} />
                       </div>
                       <div>
                         <h3 className="text-slate-800 dark:text-slate-200 font-bold text-base mb-1">Email</h3>
-                        {CONTACT_EMAIL ? (
-                          <a href={`mailto:${CONTACT_EMAIL}`} className="text-slate-600 dark:text-slate-400 text-sm hover:text-slate-900 dark:hover:text-white transition-colors break-all">{CONTACT_EMAIL}</a>
-                        ) : (
-                          <p className="text-slate-600 dark:text-slate-400 text-sm">Reach me via the form</p>
-                        )}
+                        <a href={`mailto:${SITE.email}`} className="text-slate-600 dark:text-slate-400 text-sm hover:text-slate-900 dark:hover:text-white transition-colors break-all">{SITE.email}</a>
                       </div>
-                    </div>
+                    </div>}
 
                     {/* Location */}
                     <div className="flex items-center gap-4 group">
-                      <div className="w-12 h-12 rounded-2xl glass-card flex items-center justify-center shrink-0 text-primary-600 dark:text-primary-400 group-hover:bg-primary-600 group-hover:text-white transition-all duration-300 shadow-sm">
+                      <div className="w-12 h-12 rounded-2xl glass-card flex items-center justify-center shrink-0 text-primary-600 dark:text-primary-400 group-hover:bg-primary-600 group-hover:text-white transition-all duration-300 shadow-sm border-transparent">
                         <MapPin size={22} />
                       </div>
                       <div>
@@ -244,7 +219,7 @@ const Contact: React.FC = () => {
 
                     {/* Availability */}
                     <div className="flex items-center gap-4 group">
-                      <div className="w-12 h-12 rounded-2xl glass-card flex items-center justify-center shrink-0 text-primary-600 dark:text-primary-400 group-hover:bg-primary-600 group-hover:text-white transition-all duration-300 shadow-sm">
+                      <div className="w-12 h-12 rounded-2xl glass-card flex items-center justify-center shrink-0 text-primary-600 dark:text-primary-400 group-hover:bg-primary-600 group-hover:text-white transition-all duration-300 shadow-sm border-transparent">
                         <Clock size={22} />
                       </div>
                       <div>
@@ -253,28 +228,23 @@ const Contact: React.FC = () => {
                       </div>
                     </div>
                  </div>
-              </motion.div>
+              </Rise>
 
               {/* Socials Card */}
-              <motion.div
-                 initial={{ opacity: 0, y: 20 }}
-                 animate={{ opacity: 1, y: 0 }}
-                 transition={{ delay: 0.35, duration: 0.5, ease: [0.25, 0.1, 0.25, 1] }}
-                 className="glass-card p-8 rounded-3xl"
-              >
+              <Rise delay={afterHeadline(3) + mt.stagger * 6} className="glass-card p-8 rounded-3xl">
                  <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-6">Socials</h2>
                  <div className="flex gap-4 flex-wrap">
-                    <a href={PROFILE_LINKS.github} target="_blank" rel="noreferrer" className="glass-card w-12 h-12 rounded-2xl flex items-center justify-center text-slate-500 dark:text-slate-400 hover:bg-[#24292e] dark:hover:bg-[#24292e] hover:text-white dark:hover:text-white transition-all duration-300 hover:-translate-y-1 shadow-sm" aria-label="GitHub">
+                    <a {...externalLink(SITE.socials.github)} className="glass-card w-12 h-12 rounded-2xl flex items-center justify-center text-slate-500 dark:text-slate-400 hover:bg-[#24292e] dark:hover:bg-[#24292e] hover:text-white dark:hover:text-white border-transparent transition-all duration-300 hover:-translate-y-1 shadow-sm" aria-label="GitHub">
                       <Github size={22} />
                     </a>
-                    <a href={PROFILE_LINKS.linkedin} target="_blank" rel="noreferrer" className="glass-card w-12 h-12 rounded-2xl flex items-center justify-center text-slate-500 dark:text-slate-400 hover:bg-[#0077b5] dark:hover:bg-[#0077b5] hover:text-white dark:hover:text-white transition-all duration-300 hover:-translate-y-1 shadow-sm" aria-label="LinkedIn">
+                    <a {...externalLink(SITE.socials.linkedin)} className="glass-card w-12 h-12 rounded-2xl flex items-center justify-center text-slate-500 dark:text-slate-400 hover:bg-[#0077b5] dark:hover:bg-[#0077b5] hover:text-white dark:hover:text-white border-transparent transition-all duration-300 hover:-translate-y-1 shadow-sm" aria-label="LinkedIn">
                       <Linkedin size={22} />
                     </a>
-                    <a href={PROFILE_LINKS.twitter} target="_blank" rel="noreferrer" className="glass-card w-12 h-12 rounded-2xl flex items-center justify-center text-slate-500 dark:text-slate-400 hover:bg-[#1DA1F2] dark:hover:bg-[#1DA1F2] hover:text-white dark:hover:text-white transition-all duration-300 hover:-translate-y-1 shadow-sm" aria-label="Twitter">
-                      <Twitter size={22} />
+                    <a {...externalLink(SITE.socials.twitter)} className="glass-card w-12 h-12 rounded-2xl flex items-center justify-center text-slate-500 dark:text-slate-400 hover:bg-[#1DA1F2] dark:hover:bg-[#1DA1F2] hover:text-white dark:hover:text-white border-transparent transition-all duration-300 hover:-translate-y-1 shadow-sm" aria-label="Twitter">
+                      <Twitter size={22} /> 
                     </a>
                  </div>
-              </motion.div>
+              </Rise>
           </div>
         </div>
       </div>

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Project page lab</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&display=swap">
+<style>/*CSS*/</style>
+<style>
+*{box-sizing:border-box}html{background:#e9ebef}body{margin:0;font:15px/1.5 'Space Grotesk',system-ui,sans-serif;color:#171a21}
+[hidden]{display:none!important}
+.bar{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-height:60px;padding:8px 16px;background:#fff;border-bottom:1px solid #d3d7de}
+.bar :is(button,select,a){font-family:inherit;font-size:14px;font-weight:600;line-height:1;height:44px;padding:0 14px;border-radius:8px;border:1px solid #c9ced7;background:#fff;color:#171a21;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.bar :is(button,a):hover{background:#f0f2f5}.bar button[aria-pressed=true]{background:#171a21;color:#fff;border-color:#171a21}
+.bar :focus-visible,.gal10 :focus-visible{outline:2px solid #1d4ed8;outline-offset:2px}
+.sp{flex:1}
+.words{max-width:1100px;margin:auto;padding:28px 24px 64px}.words h1{margin:0 0 4px;font-size:26px}.words>p{margin:0 0 20px;color:#444b58;max-width:70ch}
+.words table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden}.words :is(th,td){text-align:left;vertical-align:top;padding:12px 14px;border-bottom:1px solid #e3e6eb}.words th{font-size:14px;color:#444b58}.words td:first-child{font-weight:700;white-space:nowrap}
+.words h2{margin:36px 0 4px;font-size:21px}.words h2+p{margin:0 0 16px;color:#444b58}.words ul{margin:0;padding-left:18px}
+.words textarea{width:100%;min-height:92px;margin-top:20px;font:inherit;padding:10px;border:1px solid #c9ced7;border-radius:8px}
+.stage{position:relative;isolation:isolate}
+.stage.phone{width:390px;max-width:100%;margin:24px auto;border-radius:28px;overflow:clip;box-shadow:0 0 0 8px #171a21}
+.stage>.wave,.stage>.pd-ground{position:sticky;top:60px;height:calc(100vh - 60px);margin-bottom:calc(60px - 100vh);z-index:-1}
+.wave{background:var(--wave) center/cover}
+.stage>.pad{padding:40px 24px 96px;--toc-top:84px}.stage.phone>.pad{padding:16px 14px 64px}
+.pad{--jump:92px}
+.galwrap{padding:28px 24px 64px;max-width:1720px;margin:auto}
+.galwrap>h1{margin:0 0 4px;font-size:26px}.galwrap>p{margin:0 0 24px;color:#444b58}
+.gal10{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,460px),1fr));gap:32px 24px}
+.gal10>div{position:relative;min-width:0}.gal10 .nm::after{content:"";position:absolute;inset:0;border-radius:12px}
+.th{position:relative;isolation:isolate;overflow:hidden;border-radius:12px;aspect-ratio:1/1.3;box-shadow:0 0 0 1px #c3c8d1;transition:box-shadow .2s}
+.gal10>div:hover>.th{box-shadow:0 0 0 3px #1d4ed8}
+.th>.wave,.th>.pd-ground{position:absolute;inset:0;z-index:-1}
+.th>.sc{position:absolute;left:0;top:0;width:1180px;padding:26px;transform-origin:0 0;transform:scale(var(--k,.4)) translateY(-290px);pointer-events:none}
+.nm{display:block;margin-top:12px;font-family:inherit;font-size:18px;font-weight:700;line-height:1.4;color:inherit;background:none;border:0;padding:0;cursor:pointer}.ln{color:#444b58}
+.zoom{position:fixed;inset:0;z-index:99;background:rgba(4,8,18,.95);display:grid;place-items:center;padding:20px;cursor:zoom-out}.zoom img{max-width:100%;max-height:92vh}
+</style></head><body>
+<div class="bar">
+  <button id="all">All projects</button><select id="proj" aria-label="Project"></select><button id="theme">Light mode</button>
+  <button id="desk">Desktop</button><button id="phone">Phone</button>
+  <select id="cards" aria-label="Cards under the cover"><option value="3">3 top results</option><option value="2">2 top results</option><option value="1">1 top result</option><option value="0">No top results</option></select>
+  <button id="wording">Wording</button><button id="replay">Replay entrance</button><span class="sp"></span>
+  <a href="project-detail-lab-10-styles.html">Earlier 10 styles</a><a id="real" target="_blank" rel="noopener">Open on real site</a>
+</div>
+<main id="out"></main>
+<div class="zoom" id="zoom" hidden><img alt=""></div>
+<script>/*JS*/</script>
+<script>
+const PAGES=/*PAGES*/, IMG=/*IMG*/;
+const $=i=>document.getElementById(i), out=$('out');
+// one blob per picture, shared by every copy on the page
+const url=IMG.map(d=>{const [h,b]=d.split(',');return URL.createObjectURL(new Blob([Uint8Array.from(atob(b),c=>c.charCodeAt(0))],{type:h.slice(5,h.indexOf(';'))}))});
+const root=document.documentElement;
+for(const p of PAGES)p.html=p.html.replace(/@@(\d+)@@/g,(_,n)=>url[n]);
+const KEY='pd-lab-notes-v4',notes=(()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch{return{}}})();
+const S={p:'',v:'',t:'',n:'3'};
+$('proj').innerHTML=PAGES.map(p=>`<option value="${p.id}">${p.name}</option>`).join('');
+const read=()=>{const q=new URLSearchParams(location.hash.slice(1));S.p=PAGES.some(p=>p.id===q.get('p'))?q.get('p'):'';S.v=S.p?q.get('v')||'':'';S.t=q.get('t')||'';S.n=q.get('n')||'3'};
+const go=c=>{const n={...S,...c};location.hash=new URLSearchParams(Object.entries(n).filter(([k,v])=>v&&!(k==='n'&&v==='3'))).toString()};
+const md=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+let io,unmount;
+function render(){
+  read();unmount?.();unmount=null;io?.disconnect();
+  const light=S.t==='light',p=PAGES.find(x=>x.id===S.p);
+  root.dataset.theme=light?'light':'dark';root.style.setProperty('--wave',`url(${url[+light]})`);$('theme').textContent=light?'Dark mode':'Light mode';
+  $('proj').value=S.p||PAGES[0].id;$('cards').value=S.n;$('cards').hidden=$('desk').hidden=$('phone').hidden=$('wording').hidden=!p;$('replay').hidden=!p||S.v==='words';
+  for(const [id,v] of [['desk',''],['phone','phone'],['wording','words']])$(id).setAttribute('aria-pressed',S.v===v);
+  $('real').href=`${location.protocol.startsWith('http')?'':'http://localhost:3000'}/projects/${S.p||PAGES[0].id}`;
+  scrollTo(0,0);
+  if(!p){out.innerHTML=`<div class="galwrap"><h1>Luminous, on every project</h1><p>Pick a project to see the whole page.</p><div class="gal10">${PAGES.map(p=>`<div><div class="th" inert><div class="wave"></div><div class="pd-ground"></div><div class="sc">${p.html.replace(/ id="[^"]*"/g,'')}</div></div><button class="nm" data-goto="${p.id}">${p.name}</button></div>`).join('')}</div></div>`;fit();return}
+  if(S.v==='words'){
+    out.innerHTML=`<div class="words"><h1>${p.name}: wording</h1><p>The left columns are what Sanity says today. The right columns are my shorter version. A dash means the Sanity text is kept.</p><table><tr><th>Result</th><th>Today</th><th>New name</th><th>New sentence</th></tr>${p.words.map(w=>`<tr><td>${w.value}</td><td>${w.label}</td><td>${w.name||w.key||'–'}</td><td>${w.plain||(w.key?'(card under the cover)':'–')}</td></tr>`).join('')}</table><h2>Data &amp; model cards</h2><p>The card shows the new line. The pop-up shows the bullets, or today's text where there are none.</p><table><tr><th>Row</th><th>Today</th><th>New line</th><th>Bullets in the pop-up</th></tr>${p.specs.map(w=>`<tr><td>${w.label}</td><td>${md(w.value)}</td><td>${w.fact||'–'}</td><td>${w.list?`<ul>${w.list.map(t=>`<li>${md(t)}</li>`).join('')}</ul>`:"Today's text"}</td></tr>`).join('')}</table>${p.steps.some(w=>w.text)?`<h2>Pipeline</h2><p>These stages have no text in Sanity yet. The new line goes under the stage's name.</p><table><tr><th>Stage</th><th>New line</th></tr>${p.steps.map(w=>`<tr><td style="white-space:normal">${md(w.label)}</td><td>${w.text||'–'}</td></tr>`).join('')}</table>`:''}<textarea id="note" aria-label="Your notes" placeholder="Your changes to the wording. Saved in this browser."></textarea></div>`;
+    $('note').value=notes[p.id]||'';$('note').oninput=e=>{notes[p.id]=e.target.value;try{localStorage.setItem(KEY,JSON.stringify(notes))}catch{}};return}
+  out.innerHTML=`<div class="stage${S.v==='phone'?' phone':''}"><div class="wave"></div><div class="pd-ground"></div><div class="pad">${p.html}</div></div>`;
+  [...out.querySelectorAll('.pd-res')].slice(+S.n).forEach(e=>e.remove());if(S.n==='0')out.querySelector('.pd-results')?.remove();
+  unmount=Motion.mountProjectPage(out);
+  io=new IntersectionObserver(es=>{const v=es.find(e=>e.isIntersecting);if(v)out.querySelectorAll('[data-jump]').forEach(a=>a.dataset.jump===v.target.id?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'))},{rootMargin:'-20% 0px -70% 0px'});
+  out.querySelectorAll('.pd-sec').forEach(e=>io.observe(e));
+}
+const fit=()=>out.querySelectorAll('.th').forEach(t=>t.style.setProperty('--k',t.clientWidth/1180));
+$('all').onclick=()=>go({p:'',v:''});$('proj').onchange=e=>go({p:e.target.value});$('cards').onchange=e=>go({n:e.target.value});
+$('theme').onclick=()=>go({t:S.t?'':'light'});$('desk').onclick=()=>go({v:''});$('phone').onclick=()=>go({v:'phone'});$('wording').onclick=()=>go({v:'words'});$('replay').onclick=render;
+$('zoom').onclick=()=>$('zoom').hidden=true;
+addEventListener('keydown',e=>{if(e.key==='Escape')$('zoom').hidden=true});
+addEventListener('resize',fit);addEventListener('hashchange',render);
+out.onclick=e=>{const t=e.target,z=t.closest('[data-zoom]');if(z){$('zoom').firstChild.src=z.querySelector('img').src;$('zoom').hidden=false;return}
+  const j=t.closest('[data-jump]');if(j){e.preventDefault();document.getElementById(j.dataset.jump)?.scrollIntoView({behavior:'smooth'});return}
+  const r=t.closest('[data-goto]');if(r){e.preventDefault();return go({p:r.dataset.goto})}
+  if(t.closest('.pd-back')){e.preventDefault();go({p:'',v:''})}};
+render();
+</script></body></html>
