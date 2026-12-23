@@ -22,6 +22,7 @@ export interface ExperienceItem {
   id: string;
   role: string;
   company: string;
+  imageUrl?: string;
   date: string;
   stack?: string[];
   description: string[];

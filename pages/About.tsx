@@ -139,18 +139,23 @@ const ExperienceCard: React.FC<{ job: ExperienceItem; isLast: boolean }> = ({ jo
 
           <div className="relative z-10">
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
-              <div>
-                <h3 className="text-xl md:text-2xl font-bold text-slate-900 dark:text-white group-hover/card:text-blue-400 transition-colors leading-tight">
-                  {job.role}
-                </h3>
-                <p className="text-sm text-blue-400/80 font-bold mt-1.5 tracking-wider uppercase group-hover/card:text-blue-300 transition-colors">
-                  {job.company}
-                </p>
-                {job.stack && (
-                  <p className="text-sm italic text-slate-500 dark:text-slate-400 mt-1.5">
-                    {job.stack.join(', ')}
-                  </p>
+              <div className="flex items-center gap-4 md:gap-5">
+                {job.imageUrl && (
+                  <img src={job.imageUrl} alt="" width={56} height={56} loading="lazy" className="w-12 h-12 md:w-14 md:h-14 rounded-xl object-cover shrink-0 shadow-lg" />
                 )}
+                <div>
+                  <h3 className="text-xl md:text-2xl font-bold text-slate-900 dark:text-white group-hover/card:text-blue-400 transition-colors leading-tight">
+                    {job.role}
+                  </h3>
+                  <p className="text-sm text-blue-400/80 font-bold mt-1.5 tracking-wider uppercase group-hover/card:text-blue-300 transition-colors">
+                    {job.company}
+                  </p>
+                  {job.stack && (
+                    <p className="text-sm italic text-slate-500 dark:text-slate-400 mt-1.5">
+                      {job.stack.join(', ')}
+                    </p>
+                  )}
+                </div>
               </div>
 
               <div className="flex items-center gap-3">

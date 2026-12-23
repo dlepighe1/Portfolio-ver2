@@ -25,6 +25,7 @@ export const EXPERIENCE: ExperienceItem[] = [
     id: '1',
     role: 'AI Trainer',
     company: 'Handshake MOVE Fellowship',
+    imageUrl: '/logos/handshake.svg',
     date: 'Aug 2025 to Present',
     stack: ['LLM evaluation', 'Bioinformatics', 'Prompt design'],
     description: [
@@ -37,6 +38,7 @@ export const EXPERIENCE: ExperienceItem[] = [
     id: '2',
     role: 'Data Labeling Specialist (contract)',
     company: 'Workada',
+    imageUrl: '/logos/workada.webp',
     date: 'Sep to Nov 2026',
     stack: ['Data labeling', 'Generative video and images', 'LLM evaluation'],
     description: [
@@ -56,7 +58,7 @@ export const CREDENTIALS: Credential[] = [
     current: true,
     type: 'Education',
     icon: GraduationCap,
-    imageUrl: 'https://brand.illinois.edu/wp-content/uploads/2024/02/Block-I-orange-blue-background.png'
+    imageUrl: '/logos/illinois.webp'
   },
   { 
     id: '1', 
@@ -65,7 +67,7 @@ export const CREDENTIALS: Credential[] = [
     date: '2024', 
     type: 'Education',
     icon: GraduationCap,
-    imageUrl: 'https://brand.illinois.edu/wp-content/uploads/2024/02/Block-I-orange-blue-background.png'
+    imageUrl: '/logos/illinois.webp'
   },
   { 
     id: '2', 
@@ -74,7 +76,7 @@ export const CREDENTIALS: Credential[] = [
     date: '2022', 
     type: 'Education',
     icon: GraduationCap,
-    imageUrl: 'https://cdn.brandfetch.io/idTzH1Bnp4/w/400/h/400/theme/dark/icon.jpeg?c=1bxid64Mup7aczewSAYMX&t=1763774515384'
+    imageUrl: '/logos/parkland.svg'
   },
   { 
     id: '3', 
@@ -83,7 +85,7 @@ export const CREDENTIALS: Credential[] = [
     date: 'Apr 2025', 
     type: 'Certificate',
     icon: Award,
-    imageUrl: 'https://cdn.brandfetch.io/id6O2oGzv-/w/400/h/400/theme/dark/icon.jpeg?c=1bxid64Mup7aczewSAYMX&t=1731911483528',
+    imageUrl: '/logos/google.webp',
     url: 'https://coursera.org/share/8d0decdf0de7db95ebd82a572e4a418d'
   },
   { 
@@ -93,7 +95,7 @@ export const CREDENTIALS: Credential[] = [
     date: 'Jan 2022', 
     type: 'Certificate',
     icon: Award,
-    imageUrl: 'https://cdn.brandfetch.io/id6O2oGzv-/w/400/h/400/theme/dark/icon.jpeg?c=1bxid64Mup7aczewSAYMX&t=1731911483528', 
+    imageUrl: '/logos/google.webp', 
     url: 'https://coursera.org/share/a334a301b1d044de796169fe5f9167ef'
   },
   { 
@@ -103,7 +105,7 @@ export const CREDENTIALS: Credential[] = [
     date: 'Jul 2023', 
     type: 'Certificate',
     icon: Award,
-    imageUrl: 'https://cdn.brandfetch.io/id6uL1pLbT/w/400/h/400/theme/dark/icon.jpeg?c=1bxid64Mup7aczewSAYMX&t=1761858291217', 
+    imageUrl: '/logos/codepath.webp', 
     url: 'https://www.codepath.org/courses/technical-interview-prep'
   }
 ];
