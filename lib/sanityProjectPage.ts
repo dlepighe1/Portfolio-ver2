@@ -1,4 +1,4 @@
-import {createClient} from '@sanity/client';
+import { sanityFetch } from './sanity';
 
 /*
  * Full project page data, as the Sanity Studio schema defines it today: links, headline metrics,
@@ -79,15 +79,8 @@ const PAGE_QUERY = `*[_type == "project" && (legacyId == $id || slug.current == 
   "others": *[_type == "project" && !(_id in path("drafts.**")) && _id != ^._id] | order(sortOrder asc) ${CARD}
 }`;
 
-const client = createClient({
-  projectId: '1g52rupw',
-  dataset: 'myprojects',
-  apiVersion: '2025-01-01',
-  useCdn: true,
-});
-
 export const fetchProjectPage = async (id: string): Promise<ProjectPage | null> => {
-  const page = await client.fetch<ProjectPage | null>(PAGE_QUERY, {id});
+  const page = await sanityFetch<ProjectPage | null>(PAGE_QUERY, {id});
   if (!page?.id || !page.title) return null;
   return {...page, tags: page.tags ?? [], sections: page.sections ?? []};
 };
@@ -105,6 +98,3 @@ export const pickRelated = (page: ProjectPage, max = 3): RelatedCard[] => {
     .map((x) => x.c);
   return [...chosen, ...fill].slice(0, max);
 };
-
-/** Sanity image URL at a given width, served in the best format the browser takes. */
-export const sanityImg = (url: string | undefined, w: number) => (url ? `${url}?w=${w}&auto=format` : '');

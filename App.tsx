@@ -1,6 +1,6 @@
-import React, { useLayoutEffect, useState } from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, useLocation, useNavigationType } from 'react-router-dom';
 import { MotionConfig } from 'framer-motion';
 import Layout, { useScrollContext } from './components/Layout';
 import Home from './pages/Home';
@@ -10,6 +10,7 @@ import Contact from './pages/Contact';
 import ProjectDetails from './pages/ProjectDetails';
 import NotFound from './pages/NotFound';
 import Seo from './components/Seo';
+import ErrorBoundary from './components/ErrorBoundary';
 
 /*
  * Route changes go through the View Transitions API. The browser snapshots the whole old screen
@@ -21,15 +22,22 @@ import Seo from './components/Seo';
 const AnimatedRoutes: React.FC = () => {
   const location = useLocation();
   const { scrollContainerRef } = useScrollContext();
+  const navigationType = useNavigationType();
   const [shown, setShown] = useState(location);
+  const scrollPositions = useRef(new Map<string, number>()); // by history entry, for Back and Forward
 
   useLayoutEffect(() => {
     if (location.pathname === shown.pathname) { setShown(location); return; }
     const root = document.documentElement;
+    const main = scrollContainerRef.current;
+    if (main) scrollPositions.current.set(shown.key, main.scrollTop);
+    const top = navigationType === 'POP' ? scrollPositions.current.get(location.key) ?? 0 : 0;
     const swap = () => {
       flushSync(() => setShown(location));
       // 'instant' overrides the container's scroll-behavior: smooth; the jump hides behind the fade.
-      scrollContainerRef.current?.scrollTo({ top: 0, behavior: 'instant' });
+      main?.scrollTo({ top, behavior: 'instant' });
+      // Keyboard and screen-reader users continue from the new page, not from the link they left.
+      main?.focus({ preventScroll: true });
     };
     // Skip while the theme reveal owns the view transition, or where the API is missing.
     if (typeof document.startViewTransition !== 'function' || root.classList.contains('theme-switching')) { swap(); return; }
@@ -57,7 +65,7 @@ const App: React.FC = () => (
   <MotionConfig reducedMotion="user">
     <Router>
       <Layout>
-        <AnimatedRoutes />
+        <ErrorBoundary><AnimatedRoutes /></ErrorBoundary>
       </Layout>
     </Router>
   </MotionConfig>

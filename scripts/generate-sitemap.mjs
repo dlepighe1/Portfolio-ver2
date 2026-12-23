@@ -1,8 +1,9 @@
-// Writes public/sitemap.xml before each build: the static routes plus one URL per Sanity project.
+// Writes public/sitemap.xml and public/robots.txt before each build: the static routes plus one URL per Sanity project.
 // If Sanity can't be reached the build still succeeds, with the static routes only.
 import { writeFileSync } from 'node:fs';
+import { siteUrl } from './site-url.mjs';
 
-const SITE = (process.env.VITE_SITE_URL || 'https://davidlepighe.com').replace(/\/$/, '');
+const SITE = siteUrl();
 const QUERY = '*[_type == "project"]{ "id": coalesce(legacyId, slug.current, _id), "updated": _updatedAt }';
 const API = `https://1g52rupw.apicdn.sanity.io/v2025-01-01/data/query/myprojects?query=${encodeURIComponent(QUERY)}`;
 
@@ -32,3 +33,4 @@ ${routes.map((r) => `  <url><loc>${esc(SITE + r.loc)}</loc>${r.lastmod ? `<lastm
 </urlset>
 `;
 writeFileSync(new URL('../public/sitemap.xml', import.meta.url), xml);
+writeFileSync(new URL('../public/robots.txt', import.meta.url), `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);

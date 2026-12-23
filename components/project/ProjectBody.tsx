@@ -1,6 +1,7 @@
 import React from 'react';
 import { AlertTriangle, ArrowLeft, ArrowRight, CalendarDays, CheckCircle2, ExternalLink, FileText, Github, Globe, Info, Layers, Loader, Pause, Play, Target, UserRound } from 'lucide-react';
-import { Metric, ProjectPage, Section, SectionImage, pickRelated, sanityImg } from '../../lib/sanityProjectPage';
+import { sanityImg } from '../../lib/sanity';
+import { Metric, ProjectPage, Section, SectionImage, pickRelated } from '../../lib/sanityProjectPage';
 import { PROJECT_COPY, ResultCopy, SPEC_COPY, STEP_COPY, SpecCopy } from '../../lib/projectCopy';
 
 /*

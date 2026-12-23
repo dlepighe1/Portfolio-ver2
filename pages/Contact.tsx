@@ -51,11 +51,8 @@ const Contact: React.FC = () => {
   return (
     <div className="min-h-screen pt-28 pb-20 px-4 sm:px-6 relative">
       
-      {/* Clean Background - Removed Artifacts/Blobs */}
-
       <div className="max-w-5xl mx-auto relative z-10">
         
-        {/* Header Section */}
         <div className="text-center mb-16 space-y-4 max-w-2xl mx-auto">
           <RevealWords text="Get In Touch" delay={mt.delay + 0.16}
             className="text-4xl md:text-5xl font-bold text-slate-900 dark:text-white tracking-tight pb-1" />
@@ -68,7 +65,6 @@ const Contact: React.FC = () => {
 
         <div className="grid grid-cols-1 lg:grid-cols-5 gap-8 lg:gap-12">
           
-          {/* Left Column: Form (Spans 3 cols) */}
           {/* Glass cards that hold more glass (inputs, icon tiles) rise without fading. */}
           <Rise delay={afterHeadline(3) + mt.stagger * 3} className="lg:col-span-3">
              <div className="glass-card p-8 md:p-10 rounded-3xl h-full relative overflow-hidden">
@@ -76,7 +72,7 @@ const Contact: React.FC = () => {
                 <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-8">Send a Message</h2>
                 
                 {status === 'success' ? (
-                   <div className="h-full flex flex-col items-center justify-center text-center space-y-6 min-h-[400px]">
+                   <div className="h-full flex flex-col items-center justify-center text-center space-y-6 min-h-[400px]" role="status">
                      <motion.div 
                        initial={{ scale: 0.6, opacity: 0 }}
                        animate={{ scale: 1, opacity: 1, transition: { duration: mt.duration * 0.8, ease } }}
@@ -85,7 +81,7 @@ const Contact: React.FC = () => {
                        <CheckCircle size={40} />
                      </motion.div>
                      <div className="space-y-2">
-                       <h3 className="text-2xl font-bold text-slate-900 dark:text-white">Message Sent!</h3>
+                       <h3 className="text-2xl font-bold text-slate-900 dark:text-white">Message sent</h3>
                        <p className="text-slate-600 dark:text-slate-400 max-w-xs text-sm mx-auto">Thank you for reaching out. I'll get back to you within 24-48 hours.</p>
                      </div>
                      <button 
@@ -107,6 +103,7 @@ const Contact: React.FC = () => {
                          <input 
                            required
                            id="contact-name"
+                           autoComplete="name" maxLength={100}
                            name="name"
                            value={formState.name}
                            onChange={handleChange}
@@ -121,6 +118,7 @@ const Contact: React.FC = () => {
                          <input 
                            required
                            id="contact-email"
+                           autoComplete="email" maxLength={254}
                            name="email"
                            value={formState.email}
                            onChange={handleChange}
@@ -136,6 +134,7 @@ const Contact: React.FC = () => {
                        <input 
                          required
                          id="contact-subject"
+                         maxLength={150}
                            name="subject"
                          value={formState.subject}
                          onChange={handleChange}
@@ -176,7 +175,7 @@ const Contact: React.FC = () => {
                        className="w-full bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 text-white font-bold py-4 rounded-full transition-all duration-300 hover:shadow-[0_0_25px_rgba(37,99,235,0.4)] hover:-translate-y-0.5 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 mt-4 text-sm tracking-wide"
                      >
                        {status === 'submitting' ? (
-                         <span className="flex items-center gap-2">Processing...</span>
+                         <span className="flex items-center gap-2">Sending...</span>
                        ) : (
                          <>
                            <span>Send Message</span>
@@ -189,9 +188,7 @@ const Contact: React.FC = () => {
              </div>
           </Rise>
 
-          {/* Right Column: Info & Socials (Spans 2 cols) */}
           <div className="lg:col-span-2 flex flex-col gap-6">
-              {/* Contact Info Card */}
               <Rise delay={afterHeadline(3) + mt.stagger * 4.5} className="glass-card p-8 rounded-3xl flex-grow relative overflow-hidden">
                  <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-8">Contact Info</h2>
                  <div className="space-y-8">
@@ -206,7 +203,6 @@ const Contact: React.FC = () => {
                       </div>
                     </div>}
 
-                    {/* Location */}
                     <div className="flex items-center gap-4 group">
                       <div className="w-12 h-12 rounded-2xl glass-card flex items-center justify-center shrink-0 text-primary-600 dark:text-primary-400 group-hover:bg-primary-600 group-hover:text-white transition-all duration-300 shadow-sm border-transparent">
                         <MapPin size={22} />
@@ -217,7 +213,6 @@ const Contact: React.FC = () => {
                       </div>
                     </div>
 
-                    {/* Availability */}
                     <div className="flex items-center gap-4 group">
                       <div className="w-12 h-12 rounded-2xl glass-card flex items-center justify-center shrink-0 text-primary-600 dark:text-primary-400 group-hover:bg-primary-600 group-hover:text-white transition-all duration-300 shadow-sm border-transparent">
                         <Clock size={22} />
@@ -230,7 +225,6 @@ const Contact: React.FC = () => {
                  </div>
               </Rise>
 
-              {/* Socials Card */}
               <Rise delay={afterHeadline(3) + mt.stagger * 6} className="glass-card p-8 rounded-3xl">
                  <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-6">Socials</h2>
                  <div className="flex gap-4 flex-wrap">

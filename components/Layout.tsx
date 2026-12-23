@@ -11,7 +11,6 @@ interface LayoutProps {
   children: ReactNode;
 }
 
-// Create Context for Scroll Container
 interface ScrollContextType {
   scrollContainerRef: React.RefObject<HTMLElement | null>;
 }
@@ -47,6 +46,9 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
     backgroundRef.current?.switchTheme(to, e.currentTarget.getBoundingClientRect(), applyTheme);
   };
 
+  // The page scrolls inside <main>, not <body>, so it needs focus before the keyboard can scroll it.
+  useEffect(() => { mainRef.current?.focus({ preventScroll: true }); }, []);
+
   // Liquid glass: quality selector + refraction layer (Chromium), and the corner drop on glass cards.
   useEffect(() => {
     const stopGlass = initLiquidGlass();
@@ -59,23 +61,28 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
 
   return (
     <ScrollContext.Provider value={{ scrollContainerRef: mainRef }}>
-      <div className={`h-screen relative selection:bg-blue-500/30 dark:selection:text-blue-200 selection:text-blue-700 overflow-hidden flex flex-col transition-colors duration-500 text-[color:var(--text)]`}>
+      <div className={`h-screen supports-[height:100dvh]:h-dvh relative selection:bg-blue-500/30 dark:selection:text-blue-200 selection:text-blue-700 overflow-hidden flex flex-col transition-colors duration-500 text-[color:var(--text)]`}>
 
-        {/* Wave Background */}
+        <a href="#main" onClick={(e) => { e.preventDefault(); mainRef.current?.focus(); }}
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:px-4 focus:py-2 focus:rounded-full focus:bg-blue-600 focus:text-white">
+          Skip to content
+        </a>
+
         <BackgroundLayer ref={backgroundRef} />
         
         <Navbar isDark={isDark} toggleTheme={toggleTheme} />
         
-        {/* Main Content Area */}
-        <main 
+        {/* Focusable, so the arrow keys, Space and Page Down scroll it */}
+        <main
+          id="main"
+          tabIndex={-1}
           ref={mainRef}
-          className="relative z-10 flex-grow w-full mx-auto flex flex-col overflow-y-auto overflow-x-hidden pt-20 custom-scrollbar"
+          className="relative z-10 flex-grow w-full mx-auto flex flex-col overflow-y-auto overflow-x-hidden pt-20 custom-scrollbar outline-none"
         >
           <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 flex-grow flex flex-col pb-4">
             {children}
           </div>
           
-          {/* Footer */}
           <footer className="relative z-10 glass-panel border-b-0 border-x-0 rounded-none shrink-0 mt-auto text-slate-600 dark:text-slate-400">
             <div className="max-w-7xl mx-auto py-4 px-4 grid grid-cols-1 md:grid-cols-3 gap-2 items-center text-xs text-center md:text-left">
               <p>Based in the US</p>

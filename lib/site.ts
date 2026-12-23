@@ -1,7 +1,7 @@
 /*
  * Everything personal the site links to, in one place. Values come from env vars (.env.local locally,
  * Project Settings → Environment Variables on Vercel) so they never need a code change.
- * An unset social link falls back to '#' (visible), per the design decision; unset email hides its row.
+ * An unset social link falls back to '#' and stays visible; an unset email hides its row.
  */
 const env = import.meta.env;
 
@@ -17,7 +17,7 @@ export const SITE = {
   resumeUrl: clean(env.VITE_RESUME_URL) || '/resume.pdf',
   web3formsKey: clean(env.VITE_WEB3FORMS_KEY),
   socials: {
-    github: clean(env.VITE_GITHUB_URL) || '#',
+    github: clean(env.VITE_GITHUB_URL) || 'https://github.com/dlepighe1',
     linkedin: clean(env.VITE_LINKEDIN_URL) || '#',
     twitter: clean(env.VITE_TWITTER_URL) || '#',
   },

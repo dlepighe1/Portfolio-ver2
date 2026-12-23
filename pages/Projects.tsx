@@ -5,6 +5,7 @@ import { afterHeadline, ease, motion as mt, travel } from '../lib/motion';
 import { Github, Globe, ArrowRight, Layers, Mail, LayoutGrid, List } from 'lucide-react';
 import { Project, ProjectCategory } from '../types';
 import { Link } from 'react-router-dom';
+import { sanityImg } from '../lib/sanity';
 import { useSanityProjects } from '../hooks/useSanityProjects';
 
 // Cards join the page entrance on cue after the headline; cards that mount later (data arriving,
@@ -19,7 +20,6 @@ const ProjectCard: React.FC<{
   index?: number;
 }> = ({ project, featured, index = 0 }) => {
   const isPending = project.status === 'in-progress';
-  const hasDetails = Boolean(project.caseStudyUrl || project.gallery?.length);
 
   return (
     <motion.div
@@ -34,26 +34,22 @@ const ProjectCard: React.FC<{
         glass-card
       `}
     >
-      {/* Hover Gradient Overlay */}
       <div className="absolute inset-0 bg-gradient-to-br from-blue-500/5 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
 
-      {/* Image Section */}
       <div className={`relative ${featured ? 'h-[180px]' : 'h-[200px]'} overflow-hidden w-full shrink-0`}>
-         {/* Gradient fade into content area */}
          <div className="absolute inset-0 bg-gradient-to-t from-[#020617]/80 via-transparent to-transparent z-10 pointer-events-none" />
-         {/* Bottom blur blend — creates frosted glass transition between image and text */}
+         {/* Blurs the picture's lower edge into the text area */}
          <div className="absolute bottom-0 left-0 right-0 h-16 z-20 pointer-events-none" style={{ backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)', maskImage: 'linear-gradient(to top, black 0%, transparent 100%)', WebkitMaskImage: 'linear-gradient(to top, black 0%, transparent 100%)' }} />
-         <motion.img
-           src={project.image}
-           alt={project.title}
+         {project.image && <motion.img
+           src={sanityImg(project.image, 800)}
+           alt=""
            loading="lazy"
            className="w-full h-full object-cover origin-center"
            whileHover={{ scale: 1.05 }}
            transition={{ duration: 0.7 }}
-         />
+         />}
       </div>
 
-      {/* Content Section - Cleaner Glass Background */}
       <div className="relative z-10 p-5 md:p-6 flex flex-col flex-grow">
         <div className="flex flex-col gap-3 flex-grow">
           <div>
@@ -90,7 +86,7 @@ const ProjectCard: React.FC<{
           </div>
 
           <div className="flex items-center gap-3 mt-5 pt-4 border-t border-white/5">
-            {hasDetails ? (
+            {project.hasDetails ? (
                <Link 
                 to={`/projects/${project.id}`}
                 className={`inline-flex items-center justify-center gap-2 rounded-full font-bold transition-all duration-300 
@@ -107,24 +103,24 @@ const ProjectCard: React.FC<{
             )}
 
             <div className="flex gap-2 ml-auto">
-              {project.demoUrl && !featured && (
+              {project.demoUrl && (
                 <a 
                   href={project.demoUrl} 
                   target="_blank" 
                   rel="noreferrer"
                   className="p-2 text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 rounded-full transition-colors border border-transparent hover:border-slate-200 dark:hover:border-white/10"
-                  title="Live Demo"
+                  title="Live demo" aria-label={`${project.title}: live demo`}
                 >
                   <Globe size={16} />
                 </a>
               )}
-               {project.githubUrl && !featured && (
+               {project.githubUrl && (
                 <a 
                   href={project.githubUrl} 
                   target="_blank" 
                   rel="noreferrer"
                   className="p-2 text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 rounded-full transition-colors border border-transparent hover:border-slate-200 dark:hover:border-white/10"
-                  title="GitHub Repo"
+                  title="GitHub" aria-label={`${project.title}: code on GitHub`}
                 >
                   <Github size={16} />
                 </a>
@@ -138,11 +134,10 @@ const ProjectCard: React.FC<{
 };
 
 const ProjectRow: React.FC<{ project: Project }> = ({ project }) => {
-  const hasDetails = Boolean(project.caseStudyUrl || project.gallery?.length);
   const isPending = project.status === 'in-progress';
   const body = (
     <div className={`group glass-card rounded-2xl border border-white/5 p-3 pr-5 flex items-center gap-5 transition-all duration-300 hover:border-blue-500/30 hover:translate-x-1 ${isPending ? 'grayscale opacity-70' : ''}`}>
-      <img src={project.image} alt={project.title} loading="lazy" className="w-24 h-16 md:w-28 md:h-[72px] rounded-xl object-cover shrink-0" />
+      {project.image && <img src={sanityImg(project.image, 240)} alt="" loading="lazy" className="w-24 h-16 md:w-28 md:h-[72px] rounded-xl object-cover shrink-0" />}
       <div className="flex-grow min-w-0 grid grid-cols-1 md:grid-cols-[1fr_160px_1fr] gap-1 md:gap-6 md:items-center">
         <h3 className="font-bold text-slate-900 dark:text-white text-base md:text-lg leading-tight truncate group-hover:text-blue-500 dark:group-hover:text-blue-400 transition-colors">
           {isPending && <span className="mr-2 align-middle inline-block px-1.5 py-0.5 text-[9px] font-bold tracking-wider text-slate-900 bg-amber-400 rounded-sm">WIP</span>}
@@ -161,7 +156,7 @@ const ProjectRow: React.FC<{ project: Project }> = ({ project }) => {
       <ArrowRight size={16} className="shrink-0 text-slate-400 group-hover:text-blue-400 group-hover:translate-x-1 transition-all" />
     </div>
   );
-  return hasDetails ? <Link to={`/projects/${project.id}`}>{body}</Link> : body;
+  return project.hasDetails ? <Link to={`/projects/${project.id}`}>{body}</Link> : body;
 };
 
 const Projects: React.FC = () => {
@@ -174,51 +169,43 @@ const Projects: React.FC = () => {
     setView(v);
     try { localStorage.setItem('projectsView', v); } catch { /* ignore */ }
   };
-  const { projects, isLoading, error } = useSanityProjects();
+  const { projects, isLoading, failed } = useSanityProjects();
 
   const filters: (ProjectCategory | 'All')[] = ['All', 'Software', 'Data Science', 'UI/UX Design', 'AI Innovations'];
 
-  // Global Featured Projects
-  const globalFeatured = projects.filter(p => p.featured || p.caseStudyUrl).slice(0, 3);
+  const globalFeatured = projects.filter(p => p.featured || p.hasDetails).slice(0, 3);
 
-  // Projects to show in the bottom grid
-  const gridProjects = projects.filter(p => {
-    if (activeFilter === 'All') {
-      return true; // Show all projects
-    }
-    return p.category === activeFilter;
-  });
+  const gridProjects = projects.filter(p => activeFilter === 'All' || p.category === activeFilter);
 
   return (
     <div className="pt-28 pb-20 min-h-screen">
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
         
-        {/* --- DIV 1: Header & Featured Section --- */}
         <div className="mb-20 space-y-16">
           
-          {/* Header */}
           <div className="text-center space-y-4 max-w-2xl mx-auto">
             <RevealWords text="My Projects" delay={mt.delay + 0.16}
               className="text-4xl md:text-5xl font-bold text-slate-900 dark:text-white tracking-tight pb-1" />
             <Rise fade distance={0.5} delay={afterHeadline(2)}>
               <p className="text-slate-600 dark:text-slate-400 text-base md:text-lg leading-relaxed">
-                A showcase of my work across software engineering, data science, UI/UX design, and AI automation.
+                Projects in software engineering, data science, UI/UX design and AI automation.
               </p>
             </Rise>
           </div>
 
-          {/* Featured Works */}
-          {globalFeatured.length > 0 && (
+          {(isLoading || globalFeatured.length > 0) && (
             <div className="space-y-8">
               <Rise fade distance={0.5} delay={afterHeadline(2) + mt.stagger * 2}
                 className="flex items-end justify-between border-b border-slate-300 dark:border-white/10 pb-4">
                 <div>
-                  <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-1">Featured Works</h2>
-                  <p className="text-slate-500 dark:text-slate-400 text-xs">Selected case studies and major deployments</p>
+                  <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-1">Featured</h2>
+                  <p className="text-slate-500 dark:text-slate-400 text-xs">Selected case studies</p>
                 </div>
               </Rise>
               
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {/* Same height as a card, so nothing below jumps when the data arrives */}
+                {isLoading && [0, 1, 2].map(i => <div key={i} className="glass-card rounded-2xl h-[446px] animate-pulse" />)}
                 {globalFeatured.map((project, i) => (
                   <ProjectCard key={project.id} project={project} index={i} featured />
                 ))}
@@ -227,7 +214,6 @@ const Projects: React.FC = () => {
           )}
         </div>
 
-        {/* --- DIV 2: Filter Bar --- */}
         <div className="mb-10 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <h2 className="text-xl font-semibold text-slate-900 dark:text-white tracking-tight">
             {activeFilter === 'All' ? 'All Projects' : activeFilter}
@@ -238,6 +224,7 @@ const Projects: React.FC = () => {
               <button
                 key={filter}
                 onClick={() => setActiveFilter(filter)}
+                aria-pressed={activeFilter === filter}
                 className={`px-4 py-2 rounded-full text-xs font-medium transition-all duration-200 cursor-pointer ${
                   activeFilter === filter
                     ? 'bg-blue-500 text-white shadow-[0_0_12px_rgba(59,130,246,0.35)]'
@@ -266,7 +253,6 @@ const Projects: React.FC = () => {
           </div>
         </div>
 
-        {/* --- DIV 3: Grid Section --- */}
         <div className="min-h-[400px]">
            {isLoading ? (
              <motion.div
@@ -276,7 +262,7 @@ const Projects: React.FC = () => {
              >
                <p className="text-slate-500 dark:text-slate-400 text-sm">Loading projects...</p>
              </motion.div>
-           ) : error ? (
+           ) : failed ? (
              <motion.div
                initial={{ opacity: 0 }}
                animate={{ opacity: 1 }}
@@ -285,8 +271,8 @@ const Projects: React.FC = () => {
                <div className="w-12 h-12 rounded-full bg-white/5 flex items-center justify-center mb-4 text-slate-500">
                   <Layers size={20} />
                </div>
-               <p className="text-slate-400 text-base mb-2">Unable to load projects.</p>
-               <p className="text-slate-600 text-xs max-w-md text-center">{error}</p>
+               <p className="text-slate-600 dark:text-slate-400 text-base mb-2">Projects couldn't be loaded.</p>
+               <p className="text-slate-600 dark:text-slate-400 text-xs max-w-md text-center">Please refresh the page, or try again in a minute.</p>
              </motion.div>
            ) : (
              <AnimatePresence mode="wait">
@@ -312,7 +298,7 @@ const Projects: React.FC = () => {
              </AnimatePresence>
            )}
 
-           {!isLoading && !error && gridProjects.length === 0 && (
+           {!isLoading && !failed && gridProjects.length === 0 && (
              <motion.div 
                initial={{ opacity: 0 }}
                animate={{ opacity: 1 }}
@@ -324,20 +310,16 @@ const Projects: React.FC = () => {
                <p className="text-slate-400 text-base mb-2">
                  {projects.length === 0 ? 'No projects published yet.' : 'No projects found in this category.'}
                </p>
-               <p className="text-slate-600 text-xs">
-                 {projects.length === 0 ? 'Publish a project in Sanity Studio to show it here.' : 'Try selecting a different filter.'}
-               </p>
                <button 
                  onClick={() => setActiveFilter('All')} 
                  className="mt-6 px-5 py-2 rounded-full bg-blue-600/10 text-blue-400 hover:bg-blue-600 hover:text-white transition-all font-medium text-xs"
                >
-                 Clear Filters
+                 Show all projects
                </button>
              </motion.div>
            )}
         </div>
 
-        {/* --- DIV 4: Call to Action --- */}
         <motion.div
           initial={{ y: 24 }}
           whileInView={{ y: 0 }}
@@ -346,7 +328,6 @@ const Projects: React.FC = () => {
           className="mt-24"
         >
           <div className="glass-card relative overflow-hidden rounded-3xl border border-white/10 px-6 py-10 md:px-14 md:py-14 grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12 items-center">
-            {/* Glow */}
             <div className="absolute -top-24 -left-24 w-72 h-72 bg-blue-600/15 rounded-full blur-[90px] pointer-events-none" />
 
             <div className="relative md:col-span-7 flex flex-col gap-4 text-center md:text-left items-center md:items-start">

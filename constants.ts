@@ -1,6 +1,6 @@
 import { 
   Database, Palette, Bot, Terminal, 
-  Gamepad2, Music2, Dumbbell, Languages,
+  Gamepad2, Music2, Languages,
   Award,
   GraduationCap
 } from 'lucide-react';
@@ -82,7 +82,7 @@ export const CREDENTIALS: Credential[] = [
     type: 'Certificate',
     icon: Award,
     imageUrl: 'https://cdn.brandfetch.io/id6uL1pLbT/w/400/h/400/theme/dark/icon.jpeg?c=1bxid64Mup7aczewSAYMX&t=1761858291217', 
-    url: 'https://codepath.org/courses/advanced-interview-prep'
+    url: 'https://www.codepath.org/courses/technical-interview-prep'
   }
 ];
 

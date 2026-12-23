@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, Layers } from 'lucide-react';
 import { useSanityProjects } from '../hooks/useSanityProjects';
 import { Project } from '../types';
+import { sanityImg } from '../lib/sanity';
 import HeroOrb from '../components/HeroOrb';
 import { RevealWords, Rise } from '../components/Reveal';
 import { afterHeadline, ease, headlineStart, motion as mt, travel } from '../lib/motion';
@@ -19,7 +20,7 @@ const HEADLINE_LABEL = `${LINE_1} ${LINE_2} data analysis, UI/UX design and auto
 const LINE_1_WORDS = LINE_1.split(' ').length;
 const LEAD_WORDS = LINE_1_WORDS + LINE_2.split(' ').length;
 const PHRASE_START = headlineStart + LEAD_WORDS * mt.stagger;
-// Landing choreography (Direction A): kicker, headline words, lead, buttons, then the work cards.
+// Order of arrival: kicker, headline words, lead, buttons, then the work cards.
 const AFTER = afterHeadline(LEAD_WORDS + 3);
 
 /**
@@ -63,10 +64,9 @@ const FadingPhrase: React.FC<{ phrases: string[]; start: number; interval?: numb
 };
 
 const WorkCard: React.FC<{ project: Project; index: number; wide?: boolean; start: number }> = ({ project, index, wide, start }) => {
-  const hasDetails = Boolean(project.caseStudyUrl || project.gallery?.length);
   return (
     <MotionLink
-      to={hasDetails ? `/projects/${project.id}` : '/projects'}
+      to={project.hasDetails ? `/projects/${project.id}` : '/projects'}
       initial={{ opacity: 0, y: travel() }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: mt.duration, delay: start + index * mt.stagger * 1.5, ease }}
@@ -74,12 +74,12 @@ const WorkCard: React.FC<{ project: Project; index: number; wide?: boolean; star
       whileHover={{ y: -4, transition: { duration: 0.3, ease } }}
     >
         <div className={`relative shrink-0 overflow-hidden ${wide ? 'w-[46%]' : 'w-[38%]'}`}>
-          <img
-            src={project.image}
-            alt={project.title}
+          {project.image && <img
+            src={sanityImg(project.image, 640)}
+            alt=""
             loading="eager"
             className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-          />
+          />}
         </div>
         <div className="flex flex-col justify-center gap-1.5 p-4 md:p-5 min-w-0">
           <span className="font-mono text-[10px] tracking-widest uppercase text-blue-500 dark:text-blue-400 flex items-center gap-1.5">
@@ -98,11 +98,11 @@ const WorkCard: React.FC<{ project: Project; index: number; wide?: boolean; star
 };
 
 const Home: React.FC = () => {
-  const { projects, isLoading } = useSanityProjects();
+  const { projects, isLoading, failed } = useSanityProjects();
   // Cards join the landing on cue; if Sanity answers later than that, they rise as soon as they arrive.
   const mountedAt = useRef(performance.now());
   const cardStart = () => Math.max(0, AFTER + mt.stagger * 4 - (performance.now() - mountedAt.current) / 1000);
-  const featured = projects.filter(p => p.featured || p.caseStudyUrl);
+  const featured = projects.filter(p => p.featured || p.hasDetails);
   const recent = (featured.length >= 3 ? featured : [...featured, ...projects.filter(p => !featured.includes(p))]).slice(0, 3);
 
   return (
@@ -172,6 +172,7 @@ const Home: React.FC = () => {
           </Link>
         </Rise>
         <div className="grid grid-cols-1 md:grid-cols-[1.35fr_1fr_1fr] gap-4 h-auto md:h-[clamp(120px,17vh,168px)]">
+          {failed && <p className="md:col-span-3 text-sm text-slate-600 dark:text-slate-400">Projects couldn't be loaded. Please refresh the page.</p>}
           {isLoading
             ? [0, 1, 2].map(i => <div key={i} className="glass-card rounded-2xl border border-white/10 h-[120px] md:h-full animate-pulse" />)
             : recent.map((p, i) => <WorkCard key={p.id} project={p} index={i} wide={i === 0} start={cardStart()} />)}

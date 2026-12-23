@@ -1,5 +1,5 @@
 /*
- * Plain-language wording for project results (approved December 2026). Keyed by project id, then by
+ * Plain-language wording for project results. Keyed by project id, then by
  * the result's label in Sanity. `key` is the one-line text on the cards under the cover, `name` and
  * `plain` are the slider card. The original label and description stay behind the info button.
  * Projects and results that are not listed here simply use their Sanity text.

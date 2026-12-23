@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react';
 import { LucideIcon } from 'lucide-react';
 import { IconType } from 'react-icons';
 
@@ -8,52 +7,15 @@ export interface Project {
   id: string;
   title: string;
   description: string;
-  image: string;
-  gallery?: string[]; // Array of image URLs for detailed view
+  image?: string;
   tags: string[];
   category: ProjectCategory;
   status: 'completed' | 'in-progress';
-  featured?: boolean;
+  featured: boolean;
   githubUrl?: string;
   demoUrl?: string;
-  
-  // Detailed View Fields
-  caseStudyUrl?: string; // Used to trigger detail view logic
-  longDescription?: string;
-  challenges?: string[];
-  solutions?: string[];
-  research?: string[];
-  impact?: string[];
-  result?: string[];
-  whatILearned?: string[];
-  whatsNext?: string[];
-  articleUrl?: string;
-
-  // Software Fields
-  frontendStack?: string[];
-  backendStack?: string[];
-  databaseStack?: string[];
-  cloudOrHosting?: string[];
-  keyFeatures?: string[];
-
-  // Data Science Fields
-  datasetSources?: string[];
-  methods?: string[];
-  models?: string[];
-  metrics?: string[];
-  findings?: string[];
-
-  // UI/UX Design Fields
-  tools?: string[];
-  researchMethods?: string[];
-  userFlows?: string[];
-  prototypeUrl?: string;
-
-  // AI Fields
-  aiModelOrProvider?: string;
-  agentCapabilities?: string[];
-  integrations?: string[];
-  evaluationNotes?: string[];
+  /** Has enough content for its own page at /projects/:id. */
+  hasDetails: boolean;
 }
 
 export interface ExperienceItem {
@@ -83,14 +45,3 @@ export interface Credential {
 }
 
 export type SectionId = 'story' | 'hobbies' | 'services' | 'approach' | 'education' | 'experience' | 'tech-stack';
-
-export interface FadeInSectionProps {
-    children: ReactNode;
-    className?: string;
-    delay?: number;
-}
-
-export interface CodeToken {
-    type: 'keyword' | 'string' | 'comment' | 'number' | 'default' | 'punctuation';
-    value: string;
-}

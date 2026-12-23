@@ -8,7 +8,6 @@ interface RippleIconProps {
 export function RippleIcon({ icon: Icon, color }: RippleIconProps) {
     return (
         <div className="relative flex items-center justify-center flex-shrink-0" style={{ width: 52, height: 52 }}>
-            {/* Elegant half-arcs instead of full circles */}
             {[50, 40, 30].map((size, i) => (
                 <span
                     key={size}

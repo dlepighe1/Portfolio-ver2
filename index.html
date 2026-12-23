@@ -4,26 +4,14 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="dark light" />
-    <script>
-      /* Set the theme before first paint (no flash). Saved choice > system setting. */
-      (function () {
-        var t = null;
-        try { t = localStorage.getItem('theme'); } catch (e) {}
-        if (t !== 'dark' && t !== 'light') {
-          t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
-        }
-        var root = document.documentElement;
-        root.dataset.theme = t;
-        root.classList.toggle('dark', t === 'dark'); /* Tailwind dark: variants */
-      })();
-    </script>
-    
+    <script src="/theme.js"></script>
+
     <!-- SEO & Metadata -->
     <title>David Lepighe | Software Engineer</title>
     <meta name="description" content="Portfolio of David Lepighe, a software engineer who builds full-stack web applications and also works on data, interface design and automation." />
     <meta name="author" content="David Lepighe" />
     <meta name="robots" content="index, follow" />
-    <link rel="canonical" href="https://davidlepighe.com/" />
+    <link rel="canonical" href="%VITE_SITE_URL%/" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="theme-color" content="#02050f" />
@@ -31,20 +19,20 @@
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="David Lepighe" />
-    <meta property="og:url" content="https://davidlepighe.com/" />
+    <meta property="og:url" content="%VITE_SITE_URL%/" />
     <meta property="og:title" content="David Lepighe | Software Engineer" />
     <meta property="og:description" content="Portfolio of David Lepighe, a software engineer who builds full-stack web applications and also works on data, interface design and automation." />
-    <meta property="og:image" content="https://davidlepighe.com/og.jpg" />
+    <meta property="og:image" content="%VITE_SITE_URL%/og.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="David Lepighe, Software Engineer" />
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:url" content="https://davidlepighe.com/" />
+    <meta name="twitter:url" content="%VITE_SITE_URL%/" />
     <meta name="twitter:title" content="David Lepighe | Software Engineer" />
     <meta name="twitter:description" content="Portfolio of David Lepighe, a software engineer who builds full-stack web applications and also works on data, interface design and automation." />
-    <meta name="twitter:image" content="https://davidlepighe.com/og.jpg" />
+    <meta name="twitter:image" content="%VITE_SITE_URL%/og.jpg" />
 
     <script type="application/ld+json">
       {
@@ -52,8 +40,8 @@
         "@type": "Person",
         "name": "David Lepighe",
         "jobTitle": "Software Engineer",
-        "url": "https://davidlepighe.com/",
-        "sameAs": []
+        "url": "%VITE_SITE_URL%/",
+        "sameAs": ["https://github.com/dlepighe1"]
       }
     </script>
 
@@ -226,7 +214,6 @@
         line-height: 1.2;
       }
       h1 {
-        /* Headlines dynamically max out at 52px per user request */
         font-size: clamp(2rem, 4vw + 1rem, 3.25rem);
       }
       h2 {
@@ -250,7 +237,7 @@
       .wave-bg video {
         position: absolute; inset: 0; width: 100%; height: 100%;
         object-fit: cover;
-        opacity: 0; /* hidden theme keeps playing in sync underneath — never visibility/display */
+        opacity: 0; /* the hidden theme keeps playing in sync underneath, so never use visibility or display */
       }
       .wave-bg video.is-active { opacity: 1; z-index: 1; }
       .wave-bg video.is-entering { opacity: 1; z-index: 2; will-change: clip-path; }
@@ -297,19 +284,8 @@
         background: hsl(var(--primary-600) / 0.5); 
       }
 
-      .gradient-bg {
-        /* Obsidian Black Gradient */
-        background: radial-gradient(circle at 50% -20%, hsl(var(--background-100)) 0%, hsl(var(--background-50)) 80%);
-        position: relative;
-      }
-
-      /* Liquid Glass Base Transition */
-      .glass-transition {
-        transition: background 0.5s ease-in-out, border-color 0.5s ease-in-out, color 0.5s ease-in-out, box-shadow 0.5s ease-in-out;
-      }
-
       /*
-       * Liquid glass (direction A). Three levels read the theme tokens and differ only in blur and depth.
+       * Liquid glass. Three levels read the theme tokens and differ only in blur and depth.
        * Backdrop-root rule: never animate opacity, filter or mask on an ANCESTOR of a glass surface while it is on
        * screen, and never pin glass into its own layer (translateZ / will-change / contain): Chromium then keeps a
        * stale backdrop and shows grey or offset patches. In Chromium the refraction layer (lib/liquidGlass.ts)
@@ -355,41 +331,19 @@
       }
 
 
-      @keyframes gradientShift {
-        0%, 100% { background-position: 0% 50%; }
-        50% { background-position: 100% 50%; }
-      }
-
-      @keyframes gradientText {
-        0% { background-position: 0% center; }
-        100% { background-position: 200% center; }
-      }
-
-      .animate-gradient-text {
-        animation: gradientText 8s linear infinite;
-      }
-
-      @keyframes scrollReviews {
-        0% { transform: translateX(0); }
-        100% { transform: translateX(-50%); }
-      }
-
       @media (prefers-reduced-motion: reduce) {
-        .animated-gradient, .animate-gradient-text { animation: none !important; }
         *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
       }
 
       /* GPU-accelerated smooth scrolling */
       .custom-scrollbar { scroll-behavior: smooth; -webkit-overflow-scrolling: touch; }
 
-      /* Content visibility for off-screen performance */
-      .cv-auto { content-visibility: auto; contain-intrinsic-size: auto 500px; }
-
-      /* Prevent layout shift on images */
+      /* Skip decoding work for images that are off screen */
       img { content-visibility: auto; }
     </style>
 </head>
   <body>
+    <noscript>This site needs JavaScript. My work is also on <a href="https://github.com/dlepighe1">GitHub</a>.</noscript>
     <div id="root"></div>
   <script type="module" src="/index.tsx"></script>
 </body>

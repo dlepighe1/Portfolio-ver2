@@ -91,10 +91,11 @@ const BackgroundLayer = forwardRef<BackgroundLayerHandle>(function BackgroundLay
         const layer = videos.dark.parentElement!
         // The still poster lives on the layer itself (CSS picks it by theme), so it shows from the first
         // paint and stays put while the videos are held invisible.
+        let warm = false // the hidden theme's poster waits until the page has settled
         const setPosters = () => {
             const suffix = portraitQuery.matches ? '-portrait' : ''
             for (const t of ['dark', 'light'] as Theme[]) {
-                videos[t].poster = `${MEDIA}/poster-${t}${suffix}.jpg`
+                if (warm || t === currentTheme()) videos[t].poster = `${MEDIA}/poster-${t}${suffix}.jpg`
                 layer.style.setProperty(`--poster-${t}`, `url(${MEDIA}/poster-${t}${suffix}.jpg)`)
             }
         }
@@ -263,7 +264,7 @@ const BackgroundLayer = forwardRef<BackgroundLayerHandle>(function BackgroundLay
         }
 
         // Warm up the second video once the first is playing smoothly; still well before any click.
-        waveSettled.then(() => { if (alive && !posterOnly) { warmPending = true; watch() } })
+        waveSettled.then(() => { if (alive && !posterOnly) { warm = true; setPosters(); warmPending = true; watch() } })
         videos.dark.addEventListener('canplay', syncHidden)
         videos.light.addEventListener('canplay', syncHidden)
 

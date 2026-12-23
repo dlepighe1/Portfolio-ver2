@@ -1,5 +1,5 @@
 /*
- * Motion tokens: Direction A, "Editorial rise" (tuned in docs/entrance-lab.html).
+ * Motion tokens.
  *
  * One curve and one set of timings for the whole site. Glass rule (see index.css and the
  * backdrop-root note): a wrapper that contains a .glass-* element may only MOVE, never fade.

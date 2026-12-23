@@ -1,5 +1,5 @@
 {
-  "name": "nexus-portfolio-|-david-lepighe",
+  "name": "david-lepighe-portfolio",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -7,11 +7,10 @@
     "dev": "vite",
     "prebuild": "node scripts/generate-sitemap.mjs",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@sanity/client": "^7.22.0",
-    "@sanity/image-url": "^2.1.1",
     "framer-motion": "^12.35.2",
     "lucide-react": "^0.555.0",
     "react": "^19.2.0",

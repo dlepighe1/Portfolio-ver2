@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { NavLink } from 'react-router-dom';
 import { Menu, X, Moon, Sun, Download } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -25,6 +25,13 @@ interface NavbarProps {
 const Navbar: React.FC<NavbarProps> = ({ isDark, toggleTheme }) => {
   const [isOpen, setIsOpen] = useState(false);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const close = (e: KeyboardEvent) => { if (e.key === 'Escape') setIsOpen(false); };
+    window.addEventListener('keydown', close);
+    return () => window.removeEventListener('keydown', close);
+  }, [isOpen]);
+
   const links = [
     { path: '/about', label: 'About' },
     { path: '/projects', label: 'Projects' },
@@ -41,18 +48,17 @@ const Navbar: React.FC<NavbarProps> = ({ isDark, toggleTheme }) => {
       >
         <div className="max-w-7xl mx-auto flex items-center justify-between">
 
-          {/* Left: Logo */}
           <div className="flex-1 flex justify-start">
             <MotionNavLink
               variants={pill}
               to="/"
+              aria-label="David Lepighe, home"
               className={`pointer-events-auto glass-pill px-5 py-2.5 rounded-full flex items-center gap-2 group hover:scale-105 transition-transform ${isDark ? 'text-white' : 'text-slate-900'}`}
             >
               <span className={`font-bold text-2xl tracking-tighter transition-colors ${isDark ? 'group-hover:text-blue-400' : 'group-hover:text-blue-600'}`}>DL</span>
             </MotionNavLink>
           </div>
 
-          {/* Center: Navigation Links (Desktop) */}
           <div className="hidden md:flex justify-center pointer-events-auto">
             <motion.div variants={pill} className="glass-pill rounded-full px-2 py-1.5 flex items-center gap-1 relative">
               {links.map((link) => (
@@ -84,7 +90,6 @@ const Navbar: React.FC<NavbarProps> = ({ isDark, toggleTheme }) => {
             </motion.div>
           </div>
 
-          {/* Right: Theme Toggle & CV & Mobile Toggle */}
           <div className="flex-1 flex justify-end items-center gap-3 md:gap-4 pointer-events-auto">
             <motion.button
               variants={pill}
@@ -110,13 +115,14 @@ const Navbar: React.FC<NavbarProps> = ({ isDark, toggleTheme }) => {
               <span>Download CV</span>
             </motion.a>
 
-            {/* Mobile Toggle Button */}
             <div className="md:hidden">
               <motion.button
                 variants={pill}
                 onClick={() => setIsOpen(!isOpen)}
                 className={`w-12 h-12 flex items-center justify-center rounded-full glass-pill hover:scale-105 transition-transform ${isDark ? 'text-white' : 'text-slate-800'}`}
                 aria-label={isOpen ? 'Close menu' : 'Open menu'}
+                aria-expanded={isOpen}
+                aria-controls="mobile-menu"
               >
                 {isOpen ? <X size={24} /> : <Menu size={24} />}
               </motion.button>
@@ -125,10 +131,9 @@ const Navbar: React.FC<NavbarProps> = ({ isDark, toggleTheme }) => {
         </div>
       </motion.nav>
 
-      {/* Mobile Menu Overlay */}
       <AnimatePresence>
         {isOpen && (
-          <div key="mobile-menu" className="fixed inset-x-4 top-24 z-40 md:hidden">
+          <div key="mobile-menu" id="mobile-menu" className="fixed inset-x-4 top-24 z-40 md:hidden">
             {/* The glass panel fades itself (it holds no other glass); the wrapper stays still. */}
             <motion.div
               initial={{ opacity: 0, scale: 0.96, y: -12 }}
